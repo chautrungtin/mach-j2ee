@@ -1,53 +1,76 @@
 package vn.kehoach;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
 import org.springframework.context.annotation.*;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.*;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
 class Access {
     @Bean BCryptPasswordEncoder encoder() { return new BCryptPasswordEncoder(12); }
 
-    @Bean @Profile("demo & !prod")
-    UserDetailsService demoUsers(BCryptPasswordEncoder encoder) {
-        var users = new InMemoryUserDetailsManager();
-        for (String role : List.of("admin","member","viewer"))
-            users.createUser(User.withUsername(role).password(encoder.encode("DuAn@2026")).roles(role.toUpperCase(Locale.ROOT)).build());
-        return users;
-    }
-
-    @Bean @Profile("prod & !demo")
-    UserDetailsService accounts(Environment env) {
-        var users = new InMemoryUserDetailsManager();
-        for (String role : List.of("ADMIN","MEMBER","VIEWER")) {
-            String hash = env.getRequiredProperty("KH_" + role + "_HASH");
-            if (!hash.matches("\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}")) throw new IllegalStateException(role);
-            users.createUser(User.withUsername(env.getRequiredProperty("KH_" + role + "_USER"))
-                .password(hash).roles(role).build());
-        }
-        return users;
-    }
-
-    @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
-        return http.authorizeHttpRequests(auth -> auth
+    @Bean SecurityFilterChain security(HttpSecurity http,AccountDirectory accounts,AuthLimits limits) throws Exception {
+        var guard=new OncePerRequestFilter() {
+            @Override
+            protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
+                    throws ServletException,IOException {
+                var auth=SecurityContextHolder.getContext().getAuthentication();
+                if (auth!=null && auth.getPrincipal() instanceof AccountPrincipal p && !accounts.active(p)) {
+                    SecurityContextHolder.clearContext();
+                    if (req.getSession(false)!=null) req.getSession(false).invalidate();
+                    if ("GET".equals(req.getMethod()) && (req.getContextPath()+"/").equals(req.getRequestURI())) {
+                        chain.doFilter(req,res);
+                        return;
+                    }
+                    res.setStatus(401);
+                    return;
+                }
+                if ("POST".equals(req.getMethod()) && "/login".equals(req.getServletPath().isEmpty()
+                        ? req.getRequestURI().substring(req.getContextPath().length()) : req.getServletPath())) {
+                    String name=Objects.toString(req.getParameter("username"),"").trim();
+                    String password=Objects.toString(req.getParameter("password"),"");
+                    if (!limits.login(req.getRemoteAddr(),name.matches(AccountDirectory.USERNAME)?name:"?")) {
+                        res.setHeader("Retry-After","600");
+                        res.setStatus(429);
+                        return;
+                    }
+                    if (!name.matches(AccountDirectory.USERNAME) || password.getBytes(StandardCharsets.UTF_8).length>72) {
+                        res.setStatus(401);
+                        return;
+                    }
+                }
+                chain.doFilter(req,res);
+            }
+        };
+        return http.addFilterBefore(guard,UsernamePasswordAuthenticationFilter.class)
+            .authorizeHttpRequests(auth -> auth
             .requestMatchers("/", "/index.html","/*.js","/*.css","/*.svg","/api/session","/error").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/data").hasAnyRole("ADMIN","MEMBER","VIEWER")
+            .requestMatchers(HttpMethod.GET, "/api/data","/api/tasks-page","/api/workload","/api/plans/*","/api/pm","/api/report/*","/api/charter/*").authenticated()
+            .requestMatchers(HttpMethod.POST, "/api/pm").hasAnyRole("ADMIN","MEMBER")
+            .requestMatchers(HttpMethod.PUT, "/api/password").authenticated()
             .requestMatchers(HttpMethod.PUT, "/api/tasks/*").hasAnyRole("ADMIN","MEMBER")
             .requestMatchers("/api/**").hasRole("ADMIN").anyRequest().denyAll())
             .headers(h -> h.contentSecurityPolicy(c -> c.policyDirectives(
                 "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")))
             .exceptionHandling(e -> e.authenticationEntryPoint((r,s,x) -> s.setStatus(401)))
             .formLogin(f -> f.loginProcessingUrl("/login")
-                .successHandler((r,s,a) -> s.setStatus(204)).failureHandler((r,s,x) -> s.setStatus(401)).permitAll())
+                .successHandler((r,s,a) -> {
+                    limits.succeeded(r.getRemoteAddr(),a.getName());
+                    s.setStatus(204);
+                }).failureHandler((r,s,x) -> s.setStatus(401)).permitAll())
             .logout(l -> l.logoutSuccessHandler((r,s,a) -> s.setStatus(204)))
             .build();
     }
@@ -56,12 +79,15 @@ class Access {
 @RestController
 class SessionController {
     private final Environment env;
-    SessionController(Environment env) { this.env = env; }
+    private final AccessScope scope;
+    SessionController(Environment env,AccessScope scope) { this.env=env; this.scope=scope; }
 
     @GetMapping("/api/session")
     Map<String,Object> session(Authentication user, CsrfToken token) {
-        return Map.of("csrf",token.getToken(),"demo",env.matchesProfiles("demo"),
+        Map<String,Object> result=new HashMap<>(Map.of("csrf",token.getToken(),"demo",env.matchesProfiles("demo"),
             "user",user == null ? "" : user.getName(),
-            "role",user == null ? "" : user.getAuthorities().iterator().next().getAuthority().substring(5));
+            "role",user == null ? "" : user.getAuthorities().iterator().next().getAuthority().substring(5)));
+        result.put("personId",user==null ? null : scope.personId());
+        return result;
     }
 }

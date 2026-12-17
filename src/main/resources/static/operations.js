@@ -34,6 +34,8 @@ const filters = {
   cell: "",
   risk: "",
   category: "",
+  decision: "",
+  status: "",
 };
 let ctx, projects, people, esc, icon, avatar, money, date, section;
 const code = (row) =>
@@ -71,7 +73,7 @@ const overdue = (task) =>
 const priority = (t) =>
   `<span class="op-chip op-${t.priority}">${priorities[t.priority]}</span>`;
 function taskCard(t) {
-  return `<button type="button" draggable="${ctx.canEdit !== false}" data-op-id="${t.id}" class="op-task">
+  return `<button type="button" draggable="${ctx.editable(t)}" data-op-id="${t.id}" class="op-task">
     <span class="op-between">${code(t)}${priority(t)}</span>
     <strong>${esc(t.title)}</strong>
     <span class="op-between"><small class="op-flex ${overdue(t) ? "op-red" : ""}">${icon("calendar-days", 15)} ${short(Date.parse(t.end))} · ${hours(t.hours)}</small>
@@ -111,19 +113,46 @@ function timeline(tasks) {
         "",
       )}</div></div>${rows.length ? "" : blank("Không có công việc trong hai tuần này.")}</section>`;
 }
+// Each cursor belongs to one filter combination. Switching date windows restarts paging.
+let cursors = [0],
+  queryKey = "";
+export async function loadOperations(page, context) {
+  const params = new URLSearchParams();
+  if (context.projectId) params.set("projectId", context.projectId);
+  if (page === "people") {
+    params.set("start", iso(monday() + filters.week * 7 * day));
+    context.loads = await context.api("/api/workload?" + params);
+    return;
+  }
+  if (!context.data.people.some((p) => p.id === +filters.person))
+    filters.person = "";
+  if (filters.person) params.set("personId", filters.person);
+  if (filters.priority) params.set("priority", filters.priority);
+  if (filters.status) params.set("status", filters.status);
+  if (filters.due)
+    params.set(filters.due === "late" ? "overdue" : "dueWithinWeek", "true");
+  if (filters.mode === "time") {
+    const start = monday() + filters.time * 14 * day;
+    params.set("from", iso(start));
+    params.set("to", iso(start + 13 * day));
+  }
+  const key = params.toString();
+  if (key !== queryKey) {
+    queryKey = key;
+    cursors = [0];
+  }
+  params.set("after", cursors.at(-1));
+  params.set("limit", 50);
+  const result = await context.api("/api/tasks-page?" + params);
+  context.items = result.items;
+  context.next = result.next;
+  context.remember(result.items);
+}
 function tasks() {
-  if (!people.has(+filters.person)) filters.person = "";
-  const rows = scoped(ctx.data.tasks).filter(
-    (t) =>
-      (!filters.person || t.personId === +filters.person) &&
-      (!filters.priority || t.priority === filters.priority) &&
-      (!filters.due ||
-        (filters.due === "late"
-          ? overdue(t)
-          : t.status !== "DONE" &&
-            Date.parse(t.end) >= today() &&
-            Date.parse(t.end) < today() + 7 * day)),
-  );
+  const rows = ctx.items;
+  const pager = `<div class="op-between op-pager"><small>Trang ${cursors.length} · ${rows.length} công việc trên trang</small><div class="op-period">
+   <button data-op-page="prev" ${cursors.length === 1 ? "disabled" : ""}>${icon("chevron-left", 16)} Trước</button>
+   <button data-op-page="next" ${ctx.next == null ? "disabled" : ""}>Tiếp ${icon("chevron-right", 16)}</button></div></div>`;
   return `<div class="op-tools">
     <div class="op-segment">${[
       ["board", "columns-3", "Bảng"],
@@ -137,7 +166,9 @@ function tasks() {
       .join("")}</div>
     ${select("person", "Người phụ trách", Object.fromEntries(ctx.data.people.map((p) => [p.id, p.name])))}
     ${select("priority", "Ưu tiên", priorities)}
+    ${select("status", "Trạng thái", lanes)}
     ${select("due", "Hạn hoàn thành", { late: "Quá hạn", soon: "Trong 7 ngày" })}</div>
+    ${ctx.next != null || cursors.length > 1 ? pager : ""}
     ${
       filters.mode === "board"
         ? board(rows)
@@ -162,57 +193,28 @@ function tasks() {
             )
     }`;
 }
-// Count working days inclusively, with bounded work even on multi-year tasks.
-function weekdays(a, b) {
-  if (a > b) return 0;
-  const span = (b - a) / day + 1;
-  let count = Math.floor(span / 7) * 5;
-  for (let i = 0; i < span % 7; i++)
-    if ((new Date(a + i * day).getUTCDay() + 6) % 7 < 5) count++;
-  return count;
-}
-function weekly(t, start, end) {
-  const a = Date.parse(t.start),
-    b = Date.parse(t.end);
-  if (b < start || a > end) return 0;
-  const days = weekdays(a, b);
-  return days
-    ? (t.hours * weekdays(Math.max(start, a), Math.min(end, b))) / days
-    : t.hours;
-}
+const totalMoney = (rows, key) => rows.reduce((n, r) => n + BigInt(r[key]), 0n);
 function resources() {
   const start = monday() + filters.week * 7 * day,
     end = start + 6 * day;
-  const loads = new Map(
-    ctx.data.people.map((p) => [
-      p.id,
-      { ...p, allocated: 0, total: 0, count: 0 },
-    ]),
-  );
-  for (const t of ctx.data.tasks) {
-    const p = loads.get(t.personId);
-    if (!p) continue;
-    const h = weekly(t, start, end);
-    p.total += h;
-    if (h && (!ctx.projectId || t.projectId === ctx.projectId)) {
-      p.allocated += h;
-      p.count++;
-    }
-  }
-  const rows = [...loads.values()].sort((a, b) => b.allocated - a.allocated);
+  const rows = ctx.loads
+    .map((w) => ({ ...people.get(w.personId), ...w, id: w.personId }))
+    .sort((a, b) => b.allocated - a.allocated);
+  const holidays = ctx.data.holidays
+    .slice()
+    .sort((a, b) => a.date.localeCompare(b.date));
   return (
     summary([
-      ["Giờ phân bổ", hours(sum(rows, (p) => p.allocated))],
-      ["Sức làm việc toàn nhóm", hours(sum(rows, (p) => p.capacity))],
+      ["Giờ phân bổ", hours(sum(rows, (p) => +p.allocated))],
+      ["Giờ khả dụng", hours(sum(rows, (p) => +p.capacity))],
       [
-        "Quá tải toàn nhóm",
-        rows.filter((p) => p.total > p.capacity).length + " người",
+        "Quá tải",
+        rows.filter((p) => +p.total > +p.capacity).length + " người",
         "op-red",
       ],
-      [
-        "Chi phí nhân sự dự kiến",
-        money(Math.round(sum(rows, (p) => p.rate * p.allocated))),
-      ],
+      ...(ctx.admin
+        ? [["Chi phí nhân sự dự kiến", money(totalMoney(rows, "estimate"))]]
+        : []),
     ]) +
     table(
       `<div class="op-between">Kế hoạch tuần ${navigation("week", "một tuần", short(start) + " – " + short(end) + "/" + iso(end).slice(0, 4))}</div>`,
@@ -220,18 +222,31 @@ function resources() {
         "Thành viên",
         "Công việc",
         "Giờ phân bổ",
-        "Mọi dự án / Tuần",
-        "Đơn giá giờ",
-        "Dự kiến",
+        "Tổng / Khả dụng",
+        ...(ctx.admin ? ["Đơn giá đầu tuần", "Dự kiến"] : []),
       ],
       rows.map(
         (p) => `<tr>
       <td><div class="op-flex">${avatar(p)}<div>${action(p.id, p.name)}<small>${esc(p.role)}</small></div></div></td>
-      <td>${p.count}</td><td>${hours(p.allocated)}</td><td class="${p.total > p.capacity ? "op-red" : ""}">${hours(p.total)} / ${hours(p.capacity)} ${progress(p.total, p.capacity, p.total > p.capacity ? "op-HIGH" : "op-DONE")}</td>
-      <td>${money(p.rate)}</td><td>${money(Math.round(p.rate * p.allocated))}</td></tr>`,
+      <td>${p.count}</td><td>${hours(p.allocated)}</td><td class="${+p.total > +p.capacity ? "op-red" : ""}">${hours(p.total)} / ${hours(p.capacity)} ${progress(+p.total, +p.capacity, +p.total > +p.capacity ? "op-HIGH" : "op-DONE")}</td>
+      ${ctx.admin ? `<td>${money(p.rate)}</td><td>${money(p.estimate)}</td>` : ""}</tr>`,
       ),
     ) +
-    "<p>Giờ kế hoạch chia đều từ thứ Hai đến thứ Sáu, kể cả việc đã hoàn tất. Việc chỉ diễn ra cuối tuần được tính trọn vào tuần đó. Mức quá tải tính trên mọi dự án.</p>"
+    "<p>Giờ phân bổ theo dự án đã chọn. Tổng giờ và mức quá tải tính trên mọi dự án trong phạm vi truy cập. " +
+    (ctx.admin
+      ? "Đơn giá hiển thị tại đầu tuần. Chi phí dự kiến áp dụng đơn giá theo từng kỳ."
+      : "") +
+    "</p>" +
+    table(
+      `<div class="op-between">Lịch nghỉ ${ctx.admin ? '<button class="op-link" data-act="holiday">+ Thêm ngày nghỉ</button>' : ""}</div>`,
+      ["Ngày nghỉ", "Áp dụng", "Nội dung", ""],
+      holidays.map(
+        (
+          h,
+        ) => `<tr><td>${date(h.date)}</td><td>${h.personId ? person(h) : "Toàn nhóm"}</td><td class="op-wrap">${esc(h.title)}</td>
+       <td>${ctx.admin ? (h.date.slice(0, 7) <= ctx.data.lockedThrough ? "Đã khóa" : `<button class="op-red" data-act="cancel-holiday" data-id="${h.id}">Xóa</button>`) : ""}</td></tr>`,
+      ),
+    )
   );
 }
 const score = (r) => r.probability * r.impact;
@@ -293,21 +308,33 @@ function costs() {
   const spendingCategories = [...new Set(all.map((c) => c.category))];
   if (!spendingCategories.includes(filters.category)) filters.category = "";
   const rows = all.filter(
-    (c) => !filters.category || c.category === filters.category,
+    (c) =>
+      (!filters.category || c.category === filters.category) &&
+      (!filters.decision || c.status === filters.decision),
   );
   const items = ctx.data.projects.filter(
     (p) => !ctx.projectId || p.id === ctx.projectId,
   );
-  const budget = sum(items, (p) => p.budget),
-    spent = sum(all, (c) => c.amount);
+  const approved = all.filter((c) => c.status === "APPROVED"),
+    budget = totalMoney(items, "budget"),
+    spent = totalMoney(approved, "amount");
   const totals = new Map();
-  all.forEach((c) =>
-    totals.set(c.projectId, (totals.get(c.projectId) || 0) + c.amount),
+  approved.forEach((c) =>
+    totals.set(c.projectId, (totals.get(c.projectId) || 0n) + BigInt(c.amount)),
   );
   return (
     summary([
       ["Ngân sách", money(budget)],
-      ["Đã ghi nhận", money(spent)],
+      ["Đã duyệt", money(spent)],
+      [
+        "Chờ duyệt",
+        money(
+          totalMoney(
+            all.filter((c) => c.status === "PENDING"),
+            "amount",
+          ),
+        ),
+      ],
       [
         "Còn lại",
         money(budget - spent),
@@ -317,21 +344,22 @@ function costs() {
     `<div class="op-panel op-budgets">${
       items
         .map((p) => {
-          const cost = totals.get(p.id) || 0;
-          return `<div><b>${esc(p.name)}</b>${progress(cost, p.budget, cost > p.budget ? "op-HIGH" : "op-DOING")}
-    <div class="op-between"><small>${money(cost)} / ${money(p.budget)}</small><b class="${cost > p.budget ? "op-red" : ""}">${p.budget ? Math.round((cost * 100) / p.budget) + "%" : cost ? "Vượt ngân sách" : "—"}</b></div></div>`;
+          const cost = totals.get(p.id) || 0n;
+          return `<div><b>${esc(p.name)}</b>${progress(Number(cost), Number(p.budget), cost > p.budget ? "op-HIGH" : "op-DOING")}
+    <div class="op-between"><small>${money(cost)} / ${money(p.budget)}</small><b class="${cost > p.budget ? "op-red" : ""}">${p.budget ? (cost * 100n + BigInt(p.budget) / 2n) / BigInt(p.budget) + "%" : cost ? "Vượt ngân sách" : "—"}</b></div></div>`;
         })
         .join("") || blank("Chưa có dự án.")
     }</div>` +
     table(
-      `<div class="op-between">Khoản chi · ${money(sum(rows, (c) => c.amount))} ${select("category", "Mọi danh mục", Object.fromEntries(spendingCategories.map((c) => [c, c])))}</div>`,
-      ["Nội dung", "Dự án", "Danh mục", "Ngày chi", "Số tiền"],
+      `<div class="op-between">Khoản chi · ${money(totalMoney(rows, "amount"))} ${select("decision", "Mọi trạng thái", ctx.states.costs)} ${select("category", "Mọi danh mục", Object.fromEntries(spendingCategories.map((c) => [c, c])))}</div>`,
+      ["Nội dung", "Dự án", "Danh mục", "Ngày chi", "Số tiền", "Trạng thái"],
       rows.map(
         (c) =>
-          `<tr><td>${action(c.id, c.title)}</td><td>${code(c)}</td><td>${esc(c.category)}</td><td>${date(c.date)}</td><td><b>${money(c.amount)}</b></td></tr>`,
+          `<tr><td>${action(c.id, c.title)}</td><td>${code(c)}</td><td>${esc(c.category)}</td><td>${date(c.date)}</td><td><b>${money(c.amount)}</b></td><td><span class="op-chip op-${{ APPROVED: "DONE", PENDING: "REVIEW", REJECTED: "HIGH" }[c.status]}">${ctx.states.costs[c.status]}</span></td></tr>`,
       ),
     ) +
-    "<p>Ngân sách chỉ trừ các khoản chi đã ghi nhận. Chi phí nhân sự dự kiến được theo dõi riêng ở trang nhân sự.</p>"
+    `<div class="op-between op-panel op-title"> ${ctx.data.lockedThrough ? "Đã khóa đến tháng " + esc(ctx.data.lockedThrough.split("-").reverse().join("/")) : "Chưa khóa kỳ chi phí"} <button class="op-link" data-act="lock">Khóa kỳ</button></div>
+    <p>Chỉ các khoản đã duyệt mới trừ vào ngân sách. Mở khoản chi để duyệt hoặc từ chối. Muốn sửa khoản đã duyệt, chuyển về Chờ duyệt và lưu trước.</p>`
   );
 }
 export function operations(page, context) {
@@ -350,6 +378,10 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest(".op-view button");
   if (!button) return;
   const { opId, opAdd, opMode, opShift, delta, opCell } = button.dataset;
+  if (button.dataset.act) return;
+  if (button.dataset.opPage === "next" && ctx.next != null)
+    cursors.push(ctx.next);
+  if (button.dataset.opPage === "prev" && cursors.length > 1) cursors.pop();
   if (opId) return ctx.edit(section, +opId);
   if (opAdd && ctx.canCreate !== false)
     return ctx.edit("tasks", 0, {
@@ -379,8 +411,8 @@ function cleanup() {
 }
 document.addEventListener("dragstart", (event) => {
   const card = event.target.closest(".op-task");
-  if (!card || ctx.canEdit === false) return;
-  dragged = ctx.data.tasks.find((t) => t.id === +card.dataset.opId);
+  if (!card || card.draggable === false) return;
+  dragged = ctx.items.find((t) => t.id === +card.dataset.opId);
   event.dataTransfer.effectAllowed = "move";
   event.dataTransfer.setData("text/plain", String(dragged.id));
   card.classList.add("op-dragging");

@@ -1,0 +1,151 @@
+#plan-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.pl-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.pl-metrics strong {
+  display: block;
+  font-size: clamp(19px, 1.6vw, 26px);
+  margin: 5px 0;
+  letter-spacing: -0.5px;
+}
+.pl-head,
+.pl-foot,
+.pl-relation,
+#plan-root form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pl-head input {
+  max-width: 200px;
+  margin: 0;
+}
+#plan-root summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 12px 0;
+}
+#plan-root details {
+  border-top: 1px solid var(--line);
+}
+#plan-root form {
+  align-items: end;
+  margin: 4px 0 14px;
+}
+#pl-add label {
+  flex: 1;
+  min-width: min(220px, 100%);
+}
+#pl-add label:nth-child(3) {
+  flex: 0 1 120px;
+  min-width: min(124px, 100%);
+}
+#pl-capture input {
+  flex: 1;
+  min-width: min(210px, 100%);
+}
+.pl-relation {
+  border-top: 1px solid var(--line);
+  padding: 7px 0;
+}
+.pl-relation span {
+  flex: 1;
+}
+.pl-scroll {
+  overflow-x: auto;
+}
+.pl-scroll table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  min-width: 710px;
+}
+.pl-scroll th {
+  font-size: 13px;
+  font-weight: 550;
+  background: #f8f7f3;
+  color: #495165;
+}
+.pl-scroll td,
+.pl-scroll th {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.pl-scroll td:first-child {
+  max-width: 300px;
+}
+.pl-scroll td small {
+  display: block;
+}
+.pl-critical {
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #fbefd5;
+  color: #855912;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pl-foot {
+  justify-content: end;
+  margin-top: 12px;
+}
+.pl-foot button:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 980px) {
+  .pl-metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pl-metrics .panel {
+    padding: 12px;
+  }
+  .pl-relation {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .pl-head input {
+    max-width: 100%;
+  }
+}
+@media print {
+  body:has(#plan-root)
+    :is(aside, header, button, details, .pl-foot, #pl-query, .heading .grow) {
+    display: none !important;
+  }
+  body:has(#plan-root) .workspace {
+    margin: 0;
+  }
+  body:has(#plan-root) main {
+    padding: 0;
+  }
+  #plan-root,
+  #plan-root section {
+    display: block;
+  }
+  .pl-metrics {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .pl-scroll {
+    overflow: visible;
+  }
+  .pl-scroll table {
+    font-size: 10px;
+    min-width: 0;
+  }
+  .pl-scroll tr {
+    break-inside: avoid;
+  }
+  .pl-scroll th,
+  .pl-scroll td {
+    padding: 6px 4px;
+  }
+}

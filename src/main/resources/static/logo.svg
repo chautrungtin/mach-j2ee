@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#66eed2"/><path d="M8 28 15 12l5 12 6-12 6 16" fill="none" stroke="#112543" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Quản lý Dự Án">
+  <defs>
+    <linearGradient id="foil" x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#fff3bd"/><stop offset=".4" stop-color="#f6d47b"/><stop offset="1" stop-color="#bf8730"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".2" x2=".8" y2="1"><stop stop-color="#8c5819"/><stop offset="1" stop-color="#d6a747"/></linearGradient>
+  </defs>
+  <path fill="url(#foil)" d="M32 2 55 15 45 21 32 14 16 23V41L32 50 48 41V31L58 25V47L32 62 6 47V17Z"/>
+  <path fill="url(#fold)" d="M6 17 16 23V41L6 47Z"/>
+  <path fill="url(#foil)" d="M19 31 26 27 32 33 53 12 60 16 32 45Z"/>
+  <path fill="#fff0b4" d="M19 31 26 27 32 33V45Z"/>
+</svg>

@@ -10,3 +10,9 @@ data/
 *.crt
 *.pdf
 .DS_Store
+
+.idea/
+*.iml
+*.jar
+*.dump
+*.zip

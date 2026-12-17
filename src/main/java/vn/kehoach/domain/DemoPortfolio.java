@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@org.springframework.core.annotation.Order(1)
 @Profile("demo & !prod")
 class DemoPortfolio implements ApplicationRunner {
     private final JdbcTemplate db;
@@ -23,7 +24,7 @@ class DemoPortfolio implements ApplicationRunner {
     }
 
     private long add(Register register, Object fields) {
-        return ((Number)service.save(register,null,mapper.valueToTree(fields),"Ban dự án").get("id")).longValue();
+        return ((Number)service.seed(register,mapper.valueToTree(fields)).get("id")).longValue();
     }
 
     @Override

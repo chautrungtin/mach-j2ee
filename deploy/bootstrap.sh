@@ -48,7 +48,7 @@ openssl pkcs12 -export -in device.crt -inkey device.key -certfile portal.crt \
 keytool -importcert -noprompt -keystore ../app/trust.p12 -storetype PKCS12 -alias portal \
     -file portal.crt -storepass:file ../app/config/KH_TRUST_PASSWORD
 
-for role in ADMIN MEMBER VIEWER; do
+for role in ADMIN; do
     login=$(printf '%s' "$role" | tr 'A-Z' 'a-z')
     printf '%s' "$login" > "../app/config/KH_${role}_USER"
     openssl rand -hex 18 > "$login.password"

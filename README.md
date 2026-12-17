@@ -1,45 +1,48 @@
-# Mạch · Quản lý dự án công nghệ thông tin
+# Quản lý Dự Án
 
-Ứng dụng web cho nhóm triển khai nhiều dự án. Theo dõi tiến độ công việc, khả năng nhận việc theo tuần, chi phí và rủi ro từ một danh mục chung.
+Ứng dụng Spring Boot cho nhóm phát triển phần mềm. Mỗi dự án có điều lệ, gói công việc, ma trận trách nhiệm, lịch, hồ sơ điều hành, sổ chi và báo cáo tuần.
 
-![Tổng quan](docs/tong-quan.png)
+![Tổng quan dự án](docs/tong-quan.png)
 
-## Chạy trên máy cá nhân
+## Chạy thử trên máy
 
-Cài JDK 21. Lần đầu Maven Wrapper cần mạng để tải Maven và thư viện. Không cần cài Node hay máy chủ cơ sở dữ liệu cho chế độ thực hành.
+Cài JDK 21. Lần đầu cần mạng để Maven Wrapper tải thư viện từ Maven Central. Chế độ thực hành không cần Docker hay Node.js.
 
 ```sh
 git clone https://github.com/chautrungtin/mach-j2ee.git
 cd mach-j2ee
 ./mvnw clean verify
-java -jar target/kehoach-1.0.0-rc1.jar
+java -jar target/kehoach-1.1.0-rc2.jar
 ```
 
-Trên Windows dùng `mvnw.cmd clean verify`. Mở [Mạch trên máy này](http://127.0.0.1:8186), chọn vai trò để vào dữ liệu mẫu. Dừng ứng dụng bằng Ctrl+C. Lần chạy tiếp theo tại cùng thư mục sẽ đọc lại tệp H2 trong data. Khi nhập dữ liệu thực hành mới, nên sao lưu thư mục này lúc ứng dụng đã tắt.
+Windows dùng `mvnw.cmd clean verify`. Mở [ứng dụng trên máy](http://127.0.0.1:8186). Trong IntelliJ IDEA, mở thư mục chứa pom.xml, chọn JDK 21 rồi chạy KeHoachApplication. Thư mục làm việc quyết định vị trí lưu data/kehoach.mv.db. Dừng bằng Ctrl+C trước khi sao chép tệp H2. Khi nâng cấp hãy sao lưu trước. Dữ liệu thực hành gồm 6 dự án, 48 việc, 8 nhân sự và 13 loại hồ sơ dự án.
 
-| Nút đăng nhập | Tài khoản mẫu | Quyền trong danh mục chung |
-|---|---|---|
-| Quản trị | admin | Xem, tạo, sửa, xóa nghiệp vụ |
-| Thành viên | member | Xem danh mục và sửa công việc |
-| Chỉ xem | viewer | Xem và xuất CSV |
+| Vai trò thực hành | Quyền |
+|---|---|
+| admin | Quản trị tài khoản, dự án, kế hoạch, nguồn lực, chi phí và phê duyệt |
+| member | Đọc dự án được cấp, cập nhật trạng thái và giờ thực tế của việc mình làm, tạo phiếu giờ, bình luận và vướng mắc |
+| viewer | Đọc trong phạm vi được cấp. Không có ngân sách, đơn giá, khoản chi hay nhật ký nội bộ |
 
-Mật khẩu mẫu dùng chung là `DuAn@2026`. Chỉ sử dụng chế độ demo trên localhost với dữ liệu giả lập. Cả ba vai trò đọc được đơn giá và kinh phí. Chưa tách quyền theo dự án.
+Các nút đăng nhập nhanh dùng mật khẩu mẫu `DuAn@2026` khi khởi tạo. Chỉ dùng demo trên máy cá nhân với dữ liệu giả. Hồ sơ prod dùng PostgreSQL, chứng thư hai chiều, tài khoản quản trị khởi tạo riêng và quy tắc xét duyệt độc lập. Hãy tạo thêm quản trị viên thứ hai trước khi duyệt giao dịch.
 
 ## Kịch bản trình bày
 
-1. Xem 6 dự án, 48 công việc và 8 nhân sự. Mở Cổng dịch vụ khách hàng. Năm trong tám việc đã xong, tương ứng 63% sau khi làm tròn.
-2. Mở bảng Công việc, chuyển sang danh sách hoặc tiến độ hai tuần. Kéo thẻ sang Chờ duyệt. Trên điện thoại có thể mở thẻ để đổi trạng thái. Lưu số giờ thực tế.
-3. Chọn Nhân sự và chuyển tuần để so lịch toàn nhóm. So tổng giờ phân bổ trên mọi dự án với số giờ mỗi người có thể làm.
-4. Trong Rủi ro, chọn ô 3 × 5 của dự án Quản lý kho hàng. Xem phương án mượn máy quét và người xử lý.
-5. Mở Chi phí, đối chiếu hai khoản của Cổng dịch vụ khách hàng, tổng 18 triệu trên ngân sách 320 triệu. Xuất CSV. Chi phí nhân sự ước tính được trình bày riêng.
-6. Kiểm tra Nhật ký. Mở cùng một công việc trong hai cửa sổ, sửa và lưu ở cửa sổ thứ nhất, sau đó lưu cửa sổ thứ hai để kiểm tra cảnh báo xung đột phiên bản.
+1. Mở Cổng dịch vụ khách hàng trong Dự án. Xem mục tiêu, phạm vi và phân công RACI ở cuối trang Kế hoạch. Xem ai thực hiện, ai chịu trách nhiệm cuối cùng, ai cần được tham vấn và ai nhận thông tin.
+2. Chốt một bản gốc. Thêm quan hệ phụ thuộc giữa hai việc. Đổi ngày hoặc giờ dự kiến và kiểm tra chênh lệch. Thử nối chiều ngược lại để kiểm tra ngăn vòng lặp.
+3. Mở Công việc. Lọc việc theo ưu tiên và hạn, chuyển giữa bảng, danh sách và lịch. Kéo thẻ sang Chờ duyệt hoặc mở biểu mẫu để đổi trạng thái bằng bàn phím.
+4. Tạo đợt phát triển, phiếu giờ, yêu cầu thay đổi và biên bản nghiệm thu trong Hồ sơ dự án. Xem xét và ghi lý do trước khi phê duyệt. Giờ đã duyệt và trường giờ thực tế trên thẻ là hai số liệu đối chiếu riêng.
+5. Trong Nhân sự, thêm ngày nghỉ để kiểm tra năng lực theo tuần. Trong Rủi ro, mở ô 3 × 5 của Quản lý kho hàng để xem phương án mượn máy quét.
+6. Kiểm tra khoản chi đã duyệt. Khóa kỳ lưu đơn giá, hạn chế sửa lịch và không thể hoàn tác trên giao diện. Chỉ thực hành khóa trên cơ sở dữ liệu riêng.
+7. Báo cáo tuần dùng trạng thái hiện tại. Ngày đã chọn xác định danh sách quá hạn và cửa sổ bảy ngày sắp tới. Xuất HTML hoặc in PDF. Báo cáo quản trị có dữ liệu tài chính, chỉ chuyển đến người có quyền.
 
-![Bảng công việc](docs/cong-viec.png)
+![Báo cáo điều hành](docs/bao-cao-tuan.png)
 
-## Kiến trúc và kiểm tra
+## Mã nguồn, kiểm thử và vận hành
 
-- Java 21, Spring Boot 3.5.16, Spring MVC, Spring Security và Spring JDBC. Giao diện HTML, CSS và JavaScript dùng chung nguồn với REST API. Biểu tượng trích từ [Lucide](src/main/resources/static/lucide-license.txt).
-- [Tầng nghiệp vụ](src/main/java/vn/kehoach/domain) gồm bộ điều khiển HTTP, dịch vụ giao dịch, các bản ghi đầu vào và lớp truy cập SQL. [Lược đồ](src/main/resources/schema.sql) chứa năm bảng nghiệp vụ và nhật ký. Dữ liệu thay đổi cùng nhật ký trong một giao dịch.
-- [Kiểm thử tích hợp](src/test/java/vn/kehoach/PortfolioTest.java) chạy với H2 trong bộ nhớ bằng `./mvnw test`. [Kết quả và kế hoạch nâng cấp](docs/Kiem-dinh.md).
-- [Chạy thử PostgreSQL 17 với TLS hai chiều](docs/Trien-khai.md). Sau khi hệ thống Docker sẵn sàng, có thể chạy `python3 checks/postgres.py` trong cùng phiên có KH_KEYS. Chỉ chạy ở môi trường nghiệm thu. Phép thử tạo rồi xóa một dự án và để lại nhật ký.
-- Để tăng số máy ứng dụng cần chia sẻ phiên hoặc định tuyến theo phiên, kiểm soát tổng số kết nối PostgreSQL, phân trang API và kiểm tra tải. Bản này phục vụ học tập và nghiệm thu nội bộ.
+- [Yêu cầu và đối chiếu thị trường](docs/Yeu-cau.md) · [Kiểm định](docs/Kiem-dinh.md) · [Sổ kiểm thử](So-kiem-thu.xlsx)
+- [Nghiệp vụ chính](docs/ac-core.md) · [Hồ sơ dự án](docs/ac-pm.md) · [Điều lệ và trách nhiệm](docs/ac-charter.md) · [Lịch và đường găng](docs/ac-plans.md)
+- [Báo cáo kỹ thuật](docs/bao-cao.html) · [Triển khai và phục hồi](docs/Trien-khai.md)
+- [Java](src/main/java/vn/kehoach) · [Giao diện](src/main/resources/static) · [Kiểm thử JUnit](src/test/java/vn/kehoach) · [Kiểm tra thực địa](checks)
+- Hệ thống dùng Java 21, Spring Boot 3.5.16, Spring MVC, Spring Security, Spring JDBC. Logo SVG nằm tại [logo.svg](src/main/resources/static/logo.svg). Biểu tượng giao diện từ [Lucide](src/main/resources/static/lucide-license.txt).
+
+Bản 1.1.0-rc2 phục vụ một đơn vị. Tách cơ sở dữ liệu theo môi trường. Không dùng chung một phiên bản cho nhiều khách hàng độc lập. Các phép đo cục bộ không bảo đảm mức dịch vụ trên hạ tầng khác.

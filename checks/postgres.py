@@ -2,7 +2,7 @@ import urllib.request as u, urllib.parse, ssl, json, http.cookiejar, os
 from pathlib import Path
 keys=Path(os.environ['KH_KEYS'])/'private'
 ctx=ssl.create_default_context(cafile=str(keys/'portal.crt'))
-url='https://localhost:8443'
+url='https://localhost:'+os.getenv('KH_PORT','8443')
 try:
  u.urlopen(url+'/api/session',context=ctx)
  raise AssertionError('missing client cert accepted')

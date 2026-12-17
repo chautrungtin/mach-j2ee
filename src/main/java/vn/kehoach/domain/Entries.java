@@ -50,6 +50,7 @@ final class Entries {
         @NotBlank @Size(max=240) String title,
         @NotNull @Min(1) @Max(999999999999999L) Long amount,
         @NotNull LocalDate date,
-        @NotBlank @Size(max=100) String category
+        @NotBlank @Size(max=100) String category,
+        @NotNull @Pattern(regexp="PENDING|APPROVED|REJECTED") String status
     ) {}
 }

@@ -43,7 +43,17 @@ services:
       - pg_keys:/run/db:ro
       - ./pg_hba.conf:/etc/pg_hba.conf:ro
       - ../src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./permissions.sql:/docker-entrypoint-initdb.d/02-permissions.sql:ro
+      - ../src/main/resources/upgrade.sql:/docker-entrypoint-initdb.d/02-upgrade.sql:ro
+      - ../src/main/resources/accounts.sql:/docker-entrypoint-initdb.d/03-accounts.sql:ro
+      - ./permissions.sql:/docker-entrypoint-initdb.d/04-permissions.sql:ro
+      - ./upgrade-grants.sql:/docker-entrypoint-initdb.d/05-upgrade-grants.sql:ro
+      - ./accounts-grants.sql:/docker-entrypoint-initdb.d/06-accounts-grants.sql:ro
+      - ../src/main/resources/pm.sql:/docker-entrypoint-initdb.d/07-pm.sql:ro
+      - ../src/main/resources/plans.sql:/docker-entrypoint-initdb.d/08-plans.sql:ro
+      - ./pm-grants.sql:/docker-entrypoint-initdb.d/09-pm-grants.sql:ro
+      - ./plans-grants.sql:/docker-entrypoint-initdb.d/10-plans-grants.sql:ro
+      - ../src/main/resources/charter.sql:/docker-entrypoint-initdb.d/11-charter.sql:ro
+      - ./charter-grants.sql:/docker-entrypoint-initdb.d/12-charter-grants.sql:ro
     networks: [backend]
     healthcheck:
       test: ["CMD-SHELL", "gosu postgres psql -d kehoach -Atc \"SELECT 1 FROM pg_roles WHERE rolname='kehoach_app'\" | grep -qx 1 && grep -qx postgres /proc/1/comm"]
@@ -63,7 +73,7 @@ services:
     volumes:
       - app_keys:/run/secrets:ro
     ports:
-      - "127.0.0.1:8443:8186"
+      - "127.0.0.1:${KH_PORT:-8443}:8186"
     networks: [backend, edge]
     read_only: true
     tmpfs:

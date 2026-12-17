@@ -1,0 +1,368 @@
+.r-file {
+  background: #f6f6f2;
+  margin: 0;
+  padding: 22px;
+}
+.r-paper,
+.r-tools {
+  color: #17263b;
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  max-width: 1300px;
+  margin: auto;
+}
+.r-paper * {
+  box-sizing: border-box;
+}
+.r-paper {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.r-paper h2,
+.r-paper h3,
+.r-paper p {
+  margin: 0;
+}
+.r-paper small,
+.r-paper .r-note,
+.r-current,
+.r-empty {
+  color: #576477;
+  font-size: 13px;
+}
+.r-tools,
+.r-tools label,
+.r-tools div,
+.r-banner,
+.r-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.r-tools {
+  margin-bottom: 18px;
+}
+.r-tools div {
+  gap: 0;
+}
+.r-tools input {
+  width: auto;
+  margin: 0;
+}
+.r-tools button:not(.primary) {
+  background: white;
+  border: 1px solid #e4e0d6;
+  padding: 10px;
+}
+.r-tools button:not(.primary):hover {
+  background: #fff7e0;
+}
+.r-tools div button + button {
+  margin-left: -1px;
+}
+.r-tools div button:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.r-tools div button:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.r-tools div button:nth-child(2) {
+  border-radius: 0;
+}
+.r-tools button {
+  min-height: 42px;
+}
+.r-banner,
+.r-row {
+  justify-content: space-between;
+}
+.r-banner {
+  padding: 26px 28px;
+  color: #fdfbf7;
+  background: #16263d;
+  border-radius: 16px;
+  border-bottom: 4px solid #d4b15a;
+}
+.r-banner small {
+  color: #ffe29d;
+  letter-spacing: 1.1px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.r-banner h2 {
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.35;
+  margin: 6px 0;
+}
+.r-banner p {
+  color: #d5deed;
+}
+.r-banner strong {
+  display: block;
+  font-size: 17px;
+}
+.r-current {
+  margin: 14px 0 !important;
+}
+.r-section {
+  border: 1px solid #e5e1d7;
+  border-radius: 14px;
+  background: white;
+  margin-bottom: 16px;
+  padding: 20px 22px;
+}
+.r-row {
+  margin-bottom: 12px;
+}
+.r-row h3 {
+  font-size: 17px;
+  letter-spacing: -0.2px;
+}
+.r-row a {
+  color: #80550c;
+  font-weight: 600;
+  font-size: 13px;
+}
+.r-row a:hover {
+  text-decoration: underline;
+}
+.r-badge {
+  font-size: 13px;
+  color: #146247;
+  background: #e5f6ed;
+  padding: 6px 12px;
+  border-radius: 18px;
+}
+.r-badge.r-attention {
+  background: #fff0d2;
+  color: #8a4d02;
+}
+.r-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.r-grid b {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.25;
+}
+.r-progress {
+  display: inline-block;
+  background: #e9e8e2;
+  width: 55%;
+  height: 7px;
+  vertical-align: 1px;
+  border-radius: 9px;
+  overflow: hidden;
+  margin-right: 4px;
+}
+.r-progress i {
+  display: block;
+  height: 100%;
+  background: #b7892d;
+}
+.r-alerts {
+  font-size: 13px;
+  padding: 12px 12px 12px 30px;
+  border-left: 3px solid #c5983b;
+  background: #fffaee;
+}
+.r-note {
+  margin-top: 12px !important;
+}
+.r-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+.r-paper th,
+.r-paper td {
+  text-align: left;
+  padding: 11px 10px;
+  vertical-align: top;
+}
+.r-paper th {
+  font-weight: 600;
+  background: #f6f6f2;
+  color: #445063;
+  font-size: 12px;
+}
+.r-paper th:first-child {
+  width: 36%;
+}
+.r-paper td {
+  border-bottom: 1px solid #edeae4;
+  white-space: pre-line;
+}
+.r-paper td p {
+  margin-top: 4px;
+  color: #536177;
+}
+.r-paper tr:last-child td {
+  border-bottom: none;
+}
+.r-negative {
+  color: #ae2742;
+}
+#mine-only {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#mine-only input {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+}
+@media screen and (max-width: 760px) {
+  .r-file {
+    padding: 12px;
+  }
+  .r-section,
+  .r-banner {
+    padding: 16px;
+  }
+  .r-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .r-tools {
+    gap: 8px;
+  }
+  .r-tools label {
+    flex: 1 1 130px;
+    gap: 5px;
+  }
+  .r-tools input {
+    flex: 1;
+    min-width: 125px;
+  }
+  .r-tools .grow {
+    display: none;
+  }
+  .r-tools > button {
+    flex: auto;
+  }
+  .r-paper table,
+  .r-paper tbody,
+  .r-paper tr {
+    display: block;
+    width: 100%;
+  }
+  .r-paper thead {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .r-paper tr {
+    padding: 10px 0;
+    border-top: 1px solid #e5e1d7;
+  }
+  .r-paper td {
+    display: block;
+    padding: 3px 0;
+    border: none;
+  }
+  .r-paper td:first-child {
+    font-weight: 600;
+  }
+  .r-paper td p {
+    font-weight: 400;
+  }
+  .r-paper td:not(:first-child)::before {
+    content: attr(data-title) " · ";
+    color: #576477;
+    font-size: 12px;
+  }
+}
+@media print {
+  body:has(.r-paper) {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body:has(.r-paper)
+    :is(aside, header, .heading, .r-tools, .r-row a, #shade, #toast, dialog) {
+    display: none !important;
+  }
+  body:has(.r-paper)
+    :is(.workspace, main, #app, #weekly-report, #report-output) {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  .r-paper {
+    font-size: 10pt;
+    line-height: 1.35;
+    max-width: none;
+  }
+  .r-section {
+    padding: 8pt 0;
+    border: none;
+    margin: 0 0 6pt;
+  }
+  .r-paper small,
+  .r-current,
+  .r-paper .r-note,
+  .r-alerts,
+  .r-paper td,
+  .r-paper th {
+    font-size: 9pt;
+  }
+  .r-paper td,
+  .r-paper th {
+    padding: 5pt;
+  }
+  .r-paper th {
+    border-bottom: 1px solid #17263b;
+  }
+  .r-banner {
+    padding: 10pt 0;
+    background: none;
+    border-radius: 0;
+    border-bottom: 2pt solid #a78431;
+  }
+  .r-banner,
+  .r-banner p,
+  .r-banner small {
+    color: #17263b;
+  }
+  .r-banner h2 {
+    font-size: 17pt;
+  }
+  .r-grid b,
+  .r-row h3 {
+    font-size: 12pt;
+  }
+  .r-row {
+    margin-bottom: 6pt;
+  }
+  .r-paper tr,
+  .r-banner,
+  .r-grid,
+  .r-alerts,
+  .r-section:has(.r-grid) {
+    break-inside: avoid;
+  }
+  .r-row,
+  .r-paper thead {
+    break-after: avoid;
+  }
+  .r-paper thead {
+    display: table-header-group;
+  }
+}
