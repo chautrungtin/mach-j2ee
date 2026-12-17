@@ -1,0 +1,12 @@
+target/
+data/
+.env*
+*.p12
+*.key
+*.pk8
+*.log
+*.password
+*.pem
+*.crt
+*.pdf
+.DS_Store

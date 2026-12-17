@@ -1,0 +1,143 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Mạch · Báo cáo đồ án Phát triển ứng dụng với J2EE</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e3e8f1;color:#172947;font:11pt/1.55 Arial,sans-serif;counter-reset:pageNo;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{width:210mm;height:296.8mm;margin:auto;position:relative;padding:16mm 17mm;background:white;break-after:page;counter-increment:pageNo}
+section:last-child{break-after:auto}
+section:after{position:absolute;bottom:11mm;left:17mm;right:17mm;padding-top:3mm;border-top:1px solid #aab8ce;content:"MẠCH     /     PHÁT TRIỂN ỨNG DỤNG VỚI J2EE                             " counter(pageNo,decimal-leading-zero) "     /     09";white-space:pre;font:bold 9pt "Courier New",monospace;color:#63718a}
+header{font-weight:700;font-size:10pt;text-transform:uppercase;letter-spacing:1.8px;color:#5454de;margin-bottom:7mm}
+h1,h2,h3,p{margin:0 0 4mm}h1{font-size:61pt;line-height:1.2}h2{font-size:25pt;line-height:1.2;letter-spacing:-.8pt;margin-bottom:6mm}h3{font-size:14pt;margin:7mm 0 2mm}p{color:#344868}strong{color:#172947}a{color:inherit;overflow-wrap:anywhere}table{border-collapse:collapse;text-align:left;width:100%;font-size:10.5pt}
+th{background:#182b4c;color:white}td,th{vertical-align:top;padding:3mm}td{border-bottom:1px solid #dce2ed}td:first-child{font-weight:bold;min-width:32mm}tr:nth-child(odd) td{background:#f6f8fc}
+aside{margin-top:6mm;padding:5mm;background:#eef0ff;border-left:4px solid #5454de}
+.cover{background:linear-gradient(145deg,#10213d 50%,#282e72);color:white}.cover header,.cover a{color:#6aedd7}.cover:after{color:#ced8ef}.brand{margin-top:32mm;display:flex;gap:6mm;align-items:center;margin-bottom:8mm}.brand h1{margin:0}.cover h2{font-size:31pt;max-width:154mm}
+.cover div.meta{margin-top:31mm;border-top:1px solid #8591ba;padding-top:7mm;font-size:13pt}.cover small{display:block;color:#bcc8ea;font-size:10pt;margin:4mm 0 1mm}
+figure{margin:6mm 0 0}img{width:100%;border:1px solid #ccd5e4;border-radius:6px}figcaption{font-size:9.5pt;color:#62718a;margin-top:1mm}
+.flow{background:#f5f6fd;border-radius:10px;padding:4mm;margin:5mm 0}.flow div{display:grid;grid-template-columns:41mm 1fr;align-items:center;gap:2mm;background:white;border:1px solid #dce2ed;padding:3mm;border-radius:6px}.flow b{color:#474abe}.flow span{display:block;text-align:center;color:#5454de;line-height:1.3}
+svg{display:block}.erd text{font:14px Arial;fill:#182b4c}.erd .name{font:bold 16px Arial;fill:#494bc8}.erd rect{fill:#f5f7ff;stroke:#c3cbec;rx:9}.erd path{fill:none;stroke:#5454de;stroke-width:2}.erd{margin:6mm 0}
+.stats{display:flex;gap:3mm;margin:6mm 0}.stats div{flex:1;padding:4mm;background:#eef0ff;border-radius:6px;text-align:center}.stats b{display:block;font-size:23pt;color:#494bc8}
+@media screen{section{margin:20px auto;box-shadow:0 5px 24px #19294220}}
+</style>
+<section class="cover">
+<header>Báo cáo đồ án cuối kỳ</header>
+<div>Học phần Phát triển ứng dụng với J2EE (Spring Boot)</div>
+<div class="brand"><svg width="78" height="78" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#66eed2"/><path d="M8 28 15 12l5 12 6-12 6 16" fill="none" stroke="#112543" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></svg><h1>Mạch</h1></div>
+<h2>Ứng dụng web quản lý dự án công nghệ thông tin</h2>
+<div class="meta"><small>Phiên bản công khai</small>Tài liệu kỹ thuật và kết quả thực nghiệm
+<small>Mã nguồn trên GitHub</small><a href="https://github.com/chautrungtin/mach-j2ee">https://github.com/chautrungtin/mach-j2ee</a></div>
+</section>
+<section><header>01 &nbsp; / &nbsp; Đề tài</header>
+<h2>Một nhóm, nhiều dự án cùng lúc</h2>
+<p>Khi nhóm kiểm thử cùng lúc hỗ trợ hai dự án, từng lịch riêng có thể vẫn hợp lý dù tổng số giờ đã vượt khả năng của nhóm. Tương tự, một dự án còn ngân sách nhưng có thể chậm bàn giao vì phụ thuộc vào đối tác. Người điều phối cần đối chiếu tiến độ, nhân lực, rủi ro và chi phí trong cùng một kỳ họp.</p>
+<h3>Mục tiêu</h3>
+<p>Mạch lưu các dự án của một đơn vị vào cơ sở dữ liệu chung. Mỗi công việc gắn với một dự án, một người phụ trách và một khoảng thời gian. Người quản lý có thể chuyển từ danh mục sang từng dự án để tìm nguyên nhân chậm tiến độ hoặc vượt chi.</p>
+<div class="stats"><div><b>6</b>dự án mẫu</div><div><b>8</b>nhân sự</div><div><b>48</b>công việc</div></div>
+<h3>Tình huống khảo sát</h3>
+<table><tr><th>Thời điểm</th><th>Câu hỏi điều hành</th><th>Thông tin cần dùng</th></tr>
+<tr><td>Đầu tuần</td><td>Ai còn thời gian nhận việc?</td><td>Giờ phân bổ trên mọi dự án và số giờ có thể làm.</td></tr>
+<tr><td>Họp hằng ngày</td><td>Việc nào đã quá hạn?</td><td>Hạn cuối, người phụ trách và trạng thái xử lý.</td></tr>
+<tr><td>Rà soát dự án</td><td>Nguy cơ nào cần xử lý trước?</td><td>Xác suất, mức tác động và phương án ứng phó.</td></tr>
+<tr><td>Cuối kỳ</td><td>Dự án còn bao nhiêu tiền?</td><td>Ngân sách đã duyệt và các khoản chi ghi nhận.</td></tr></table>
+<aside><strong>Phạm vi đồ án.</strong> Các tình huống và số liệu dùng để minh họa nghiệp vụ. Phiên bản này phục vụ một đơn vị dùng chung danh mục, chưa tách dữ liệu giữa nhiều doanh nghiệp.</aside>
+</section>
+<section><header>02 &nbsp; / &nbsp; Phân tích yêu cầu</header>
+<h2>Ai được làm gì trong hệ thống?</h2>
+<p>Tài khoản đăng nhập quyết định quyền thao tác. Hồ sơ nhân sự dùng để giao việc và tính tải. Hai loại thông tin này hiện tồn tại độc lập.</p>
+<table><tr><th>Thao tác</th><th>Quản trị</th><th>Thành viên</th><th>Người xem</th></tr>
+<tr><td>Xem mọi dự án và chi phí</td><td>Có</td><td>Có</td><td>Có</td></tr>
+<tr><td>Cập nhật việc có sẵn</td><td>Có</td><td>Có</td><td>Không</td></tr>
+<tr><td>Thêm hoặc xóa việc</td><td>Có</td><td>Không</td><td>Không</td></tr>
+<tr><td>Thay đổi dự án, nhân sự, rủi ro và khoản chi</td><td>Có</td><td>Không</td><td>Không</td></tr></table>
+<h3>Ca sử dụng chính · Giao việc và duyệt kết quả</h3>
+<p><strong>1. Chuẩn bị.</strong> Quản trị viên tạo dự án, đặt mã duy nhất, khai báo ngân sách và ngày bắt đầu, kết thúc. Người nhận việc phải có hồ sơ nhân sự.</p>
+<p><strong>2. Giao việc.</strong> Quản trị viên nhập tên việc, người phụ trách, ưu tiên, khoảng ngày và số giờ dự kiến. Hệ thống từ chối lịch nằm ngoài dự án.</p>
+<p><strong>3. Cập nhật.</strong> Thành viên ghi giờ thực tế, chuyển việc sang trạng thái chờ duyệt. Người được nhóm giao kiểm tra cập nhật kết quả sau khi rà soát. Quy ước duyệt do nhóm tự thực hiện, chưa có vai trò duyệt riêng.</p>
+<p><strong>4. Xử lý ngoại lệ.</strong> Nếu đồng nghiệp đã sửa bản ghi, người dùng tải lại dữ liệu, đối chiếu nội dung mới rồi quyết định phần cần nhập lại.</p>
+<h3>Yêu cầu chất lượng</h3>
+<p>Máy chủ phải kiểm tra quyền với từng yêu cầu, giữ nguyên quan hệ giữa các bảng và tránh ghi đè thay đổi của người khác. Một thao tác thất bại phải hủy cả thay đổi dữ liệu và dòng nhật ký tương ứng.</p>
+</section>
+<section><header>03 &nbsp; / &nbsp; Thiết kế hệ thống</header>
+<h2>Đường đi của một yêu cầu cập nhật</h2>
+<p>Ứng dụng Java 21 dùng Spring Boot 3.5.16. Giao diện và API được phục vụ từ cùng máy chủ. Các lớp trong cùng ứng dụng dùng chung một giao dịch khi ghi dữ liệu.</p>
+<div class="flow"><div><b>Trình duyệt</b>HTML, CSS và JavaScript hiển thị biểu mẫu, gửi JSON cùng phiên đăng nhập và mã CSRF.</div><span>↓ &nbsp; PUT /api/tasks/{id}</span>
+<div><b>Spring Security</b>Kiểm tra phiên, quyền theo phương thức HTTP và mã chống giả mạo yêu cầu.</div><span>↓</span>
+<div><b>PortfolioController</b>Nhận mã bản ghi, nội dung thay đổi và danh tính. Ánh xạ lỗi nghiệp vụ thành mã phản hồi HTTP.</div><span>↓</span>
+<div><b>PortfolioService</b>Kiểm tra kiểu, giới hạn, lịch dự án và phiên bản. Ghi nhật ký trong cùng giao dịch.</div><span>↓</span>
+<div><b>PortfolioRepository</b>Thực thi SQL với tham số có tên qua Spring JDBC. Tên bảng và cột lấy từ danh sách đã định nghĩa.</div><span>↓ &nbsp; JDBC</span>
+<div><b>Cơ sở dữ liệu</b>H2 lưu tệp khi chạy thử. Bản Docker dùng PostgreSQL trong vùng chứa riêng.</div></div>
+<h3>Vì sao giữ chung một ứng dụng?</h3>
+<p>Khi thay đổi thời hạn dự án, hệ thống phải đối chiếu lịch của các công việc liên quan. Giữ logic này cạnh lớp giao dịch giúp kiểm soát thứ tự khóa và hoàn tác khi xảy ra lỗi. Nhóm có thể chạy bản trình diễn bằng một tiến trình Java.</p>
+<aside><strong>Giới hạn mở rộng.</strong> Phiên đăng nhập hiện nằm trên máy chủ ứng dụng. Khi chạy nhiều bản sao, cần dùng kho phiên chung hoặc điều phối các yêu cầu cùng phiên về một máy.</aside>
+</section>
+<section><header>04 &nbsp; / &nbsp; Cơ sở dữ liệu</header>
+<h2>Quan hệ giữa sáu bảng dữ liệu</h2>
+<p>Dự án là điểm nối của công việc, rủi ro và khoản chi. Một người có thể phụ trách nhiều công việc và nhiều rủi ro ở các dự án khác nhau.</p>
+<svg class="erd" viewBox="-13 0 677 365" aria-label="Sơ đồ thực thể và quan hệ">
+<path d="M92 95V160 M154 95V124H297V160 M509 95V110H195V160 M570 95V138H373V160 M30 95V124H-10V310H245"/>
+<rect x="1" y="1" width="237" height="94"/><rect x="425" y="1" width="237" height="94"/>
+<rect x="1" y="160" width="222" height="96"/><rect x="245" y="160" width="197" height="96"/>
+<rect x="245" y="274" width="197" height="90"/><rect x="463" y="160" width="199" height="204"/>
+<text class="name" x="14" y="25">projects · Dự án</text><text x="14" y="49">PK id  ·  code duy nhất</text><text x="14" y="73">budget, start_date, end_date</text>
+<text class="name" x="439" y="25">people · Nhân sự</text><text x="439" y="49">PK id  ·  name, job_role</text><text x="439" y="73">capacity, rate</text>
+<text class="name" x="14" y="184">tasks · Công việc</text><text x="14" y="208">PK id  ·  status, hours, spent</text><text x="14" y="232">FK project_id, person_id</text>
+<text class="name" x="258" y="184">risks · Rủi ro</text><text x="258" y="208">PK id  ·  probability, impact</text><text x="258" y="232">FK project_id, person_id</text>
+<text class="name" x="258" y="299">costs · Khoản chi</text><text x="258" y="323">PK id  ·  amount, incurred_on</text><text x="258" y="347">FK project_id</text>
+<text class="name" x="478" y="184">events · Nhật ký</text><text x="478" y="208">PK id</text><text x="478" y="232">actor, action, occurred_at</text><text x="478" y="256">entity_type, entity_id</text>
+<text x="478" y="300">Tham chiếu theo loại</text><text x="478" y="322">và mã bản ghi, giữ lịch sử</text><text x="478" y="344">kể cả sau khi xóa.</text>
+<text x="34" y="111">1</text><text x="97" y="111">1</text><text x="159" y="111">1</text><text x="514" y="108">1</text><text x="575" y="111">1</text>
+<text x="97" y="155">N</text><text x="200" y="155">N</text><text x="302" y="155">N</text><text x="378" y="155">N</text><text x="228" y="305">N</text>
+</svg>
+<figcaption>Hình 1. Sơ đồ rút gọn. PK là khóa chính, FK là khóa ngoại. Quan hệ 1–N cho phép một bản ghi cha có nhiều bản ghi con.</figcaption>
+<h3>Kiểm soát tính toàn vẹn</h3>
+<p><strong>Ràng buộc.</strong> Khóa ngoại chặn xóa dự án đang có công việc, chi phí hoặc rủi ro. Cột số tiền dùng BIGINT theo đồng. Hai cột giờ dự kiến và thực tế dùng NUMERIC(7,2).</p>
+<p><strong>Tranh chấp.</strong> Năm bảng nghiệp vụ có cột version. Khi lưu, câu lệnh UPDATE tìm đồng thời theo id và version, rồi tăng version. Nếu không còn dòng phù hợp, máy chủ trả 409. Khi sửa lịch, dịch vụ khóa dòng dự án để kiểm tra ngày của các việc liên quan.</p>
+<p><strong>Tra cứu.</strong> Chỉ mục theo dự án, ngày và người phụ trách hỗ trợ kiểm tra lịch. API tổng hợp hiện vẫn đọc toàn bộ danh mục trong một giao dịch có mức cô lập REPEATABLE READ.</p>
+</section>
+<section><header>05 &nbsp; / &nbsp; Chức năng</header>
+<h2>Theo dõi danh mục dự án</h2>
+<p>Ở đầu buổi họp, người quản lý xem tổng quan để xác định dự án cần thảo luận. Khi đã chọn phạm vi, nhóm đối chiếu tình trạng của từng việc với lịch và ngân sách.</p>
+<figure><img src="tong-quan.png" alt="Tổng quan danh mục dự án"><figcaption>Hình 2. Màn hình tổng quan của Mạch trên trình duyệt với dữ liệu trình diễn.</figcaption></figure>
+<h3>Đối chiếu số liệu mẫu</h3>
+<p>Dự án Cổng dịch vụ khách hàng có 8 công việc, trong đó 5 việc đã hoàn tất. Nếu tính theo số đầu việc, tỷ lệ hoàn thành là 62,5%, làm tròn thành 63% trên màn hình. Chỉ số này chưa phản ánh chênh lệch khối lượng giữa các việc.</p>
+<p>Ngân sách ban đầu của dự án là 320 triệu đồng. Hai khoản đã nhập gồm 8 triệu đồng cho máy chủ thử nghiệm và 10 triệu đồng cho bản quyền. Số còn lại là <strong>302 triệu đồng</strong>.</p>
+<aside>Giờ nhân sự nhân với đơn giá là chi phí dự kiến. Hệ thống chỉ trừ khoản đã ghi vào sổ chi để tránh ghi nhận trùng.</aside>
+</section>
+<section><header>06 &nbsp; / &nbsp; Chức năng</header>
+<h2>Điều phối công việc trong tuần</h2>
+<p>Nhóm có thể xem cùng dữ liệu theo ba cách. Bảng Kanban chia việc theo trạng thái, danh sách giúp so sánh giờ làm, còn lịch hai tuần cho thấy các việc trùng thời điểm.</p>
+<figure><img src="cong-viec.png" alt="Bảng công việc của nhóm"><figcaption>Hình 3. Màn hình công việc và bộ lọc theo người phụ trách, mức ưu tiên, hạn hoàn thành.</figcaption></figure>
+<h3>Quy trình trong buổi họp</h3>
+<p><strong>Chọn phạm vi.</strong> Chọn một dự án, lọc các việc quá hạn. Việc đã hoàn tất được loại khỏi danh sách này kể cả khi ngày kết thúc đã qua.</p>
+<p><strong>Điều chỉnh.</strong> Mở thẻ để sửa người phụ trách hoặc thời hạn. Người có quyền sửa có thể kéo thẻ sang cột khác để đổi trạng thái.</p>
+<p><strong>Kiểm tra lại.</strong> Đối chiếu số giờ của người nhận trên mọi dự án trước khi giao thêm việc. Nếu tổng số giờ vượt khả năng trong tuần, có thể đổi người hoặc dời lịch.</p>
+<aside>Giờ dự kiến chia đều theo ngày làm việc. Việc chỉ diễn ra cuối tuần tính trọn trong tuần đó. Lịch chưa trừ ngày nghỉ cá nhân và ngày lễ.</aside>
+</section>
+<section><header>07 &nbsp; / &nbsp; Nghiệp vụ và giao tiếp</header>
+<h2>Từ phát hiện rủi ro đến ghi nhận chi phí</h2>
+<p>Trong dự án Quản lý kho hàng, thiết bị quét mã chưa được bàn giao. Người phụ trách đề xuất mượn máy tương thích để thử kết nối. Nhóm có thể đánh giá rủi ro trước khi quyết định có phát sinh khoản thuê thiết bị hay không.</p>
+<div class="stats"><div><b>3 / 5</b>Xác suất</div><div><b>5 / 5</b>Tác động</div><div><b>15 / 25</b>Điểm rủi ro</div></div>
+<p>Ma trận lấy tích của hai mức đánh giá. Điểm từ 1 đến 5 thuộc mức thấp, từ 6 đến 14 thuộc mức vừa và từ 15 trở lên thuộc mức cao. Chọn một ô để xem người phụ trách và phương án xử lý tương ứng.</p>
+<h3>Giao tiếp giữa trình duyệt và máy chủ</h3>
+<table><tr><th>Phương thức</th><th>Đường dẫn ví dụ</th><th>Kết quả mong đợi</th></tr>
+<tr><td>GET</td><td>/api/data</td><td>200 · Danh mục và tối đa 100 hoạt động gần nhất.</td></tr>
+<tr><td>POST</td><td>/api/risks</td><td>201 · Rủi ro có mã và phiên bản ban đầu.</td></tr>
+<tr><td>PUT</td><td>/api/risks/5</td><td>200 · Bản ghi đầy đủ sau khi sửa.</td></tr>
+<tr><td>DELETE</td><td>/api/costs/7?version=0</td><td>204 · Đã xóa đúng phiên bản.</td></tr></table>
+<h3>Bảo vệ dữ liệu</h3>
+<p>Spring Security kiểm tra mật khẩu bằng BCrypt. Trình duyệt gửi mã CSRF khi thay đổi dữ liệu. Cookie phiên có thuộc tính HttpOnly và SameSite Strict. Máy chủ từ chối yêu cầu thiếu quyền dù người dùng tự gửi yêu cầu ngoài giao diện.</p>
+<aside>Thử trên Docker, máy chủ HTTPS từ chối máy khách thiếu chứng thư. Khi có chứng thư và đăng nhập đúng, nhóm tạo, đọc và xóa được một dự án. PostgreSQL ghi nhận 12 kết nối TLS 1.3 với định danh kehoach_app.</aside>
+</section>
+<section><header>08 &nbsp; / &nbsp; Kết quả và hướng phát triển</header>
+<h2>Kết quả kiểm thử tích hợp</h2>
+<p>Nhóm dùng JUnit, MockMvc và H2 trong bộ nhớ để kiểm tra từ bộ lọc xác thực đến cơ sở dữ liệu. Lệnh <strong>./mvnw test</strong> chạy bộ PortfolioTest trên JDK 21, tách khỏi tệp dữ liệu trình diễn.</p>
+<div class="stats"><div><b>8</b>ca kiểm thử</div><div><b>8</b>đạt</div><div><b>0</b>bỏ qua</div></div>
+<table><tr><th>Nhóm kiểm thử</th><th>Ca</th><th>Kết quả quan sát</th></tr>
+<tr><td>Phiên và CSRF</td><td>3</td><td>Chặn truy cập ẩn danh và yêu cầu thiếu mã hợp lệ. Đăng xuất hủy phiên.</td></tr>
+<tr><td>Phân quyền</td><td>2</td><td>Người xem chỉ đọc. Thành viên sửa được việc, không sửa ngân sách. Nhật ký ghi đúng tài khoản.</td></tr>
+<tr><td>Phiên bản</td><td>1</td><td>Ghi và xóa từ phiên bản cũ trả 409, nhật ký giữ nguyên.</td></tr>
+<tr><td>Dữ liệu</td><td>2</td><td>Chặn lịch sai, số tiền sai, điểm ngoài thang và xóa dữ liệu đang được tham chiếu.</td></tr></table>
+<h3>Kết luận</h3>
+<p>Ứng dụng thực hiện được quy trình lập dự án, giao việc, theo dõi tải nhân sự, đánh giá rủi ro và quản lý khoản chi. Trên H2 với 48 việc, 200 lượt đọc /api/data từ một phiên, 10 luồng yêu cầu song song, đều thành công. 95% lượt đọc mất dưới 9,4 ms trên máy thử. Chưa đo tải nhiều người dùng trên PostgreSQL.</p>
+<h3>Thứ tự nâng cấp</h3>
+<p><strong>1.</strong> Tách tài khoản theo nhân viên, giới hạn quyền theo từng dự án và quyền đọc đơn giá. Diễn tập đổi chứng thư và phục hồi bản sao lưu PostgreSQL.</p>
+<p><strong>2.</strong> Thêm phân trang và bộ lọc phía máy chủ. Đo thời gian phản hồi với 10.000 công việc và 50 người dùng đồng thời trước khi quyết định tăng số máy chủ.</p>
+<p><strong>3.</strong> Bổ sung lịch nghỉ, lịch sử thay đổi đơn giá và quy trình phê duyệt chi phí.</p>
+</section></html>
