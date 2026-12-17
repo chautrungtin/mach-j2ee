@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.constraints.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +39,12 @@ class AccountService {
 
     @Transactional(readOnly=true)
     public Collection<View> accounts() {
+        requireAdmin();
         return select(null).values();
+    }
+
+    private void requireAdmin() {
+        if (!scope.admin()) throw new AccessDeniedException("Chỉ quản trị viên được quản lý tài khoản.");
     }
 
     private Map<String,View> select(String target) {
@@ -80,6 +86,7 @@ class AccountService {
     }
 
     public void save(String name,Input form) {
+        requireAdmin();
         boolean create=name==null;
         if (create) name=form.username();
         if (!name.equals(form.username()) || (!form.role().equals("ADMIN") && form.personId()==null)
@@ -87,6 +94,8 @@ class AccountService {
             || (name.equals(scope.username()) && (!form.enabled() || !form.role().equals("ADMIN"))))
             throw new IllegalArgumentException();
         boolean reset=create || (form.password()!=null && !form.password().isEmpty());
+        // Even administrators must prove their current password when changing it themselves.
+        if (reset && name.equals(scope.username())) throw new IllegalArgumentException();
         String encoded=reset ? hash(form.password()) : null;
         lockAdministration();
         View before=select(name).get(name);
@@ -107,6 +116,7 @@ class AccountService {
     }
 
     public void disable(String name,long version) {
+        requireAdmin();
         if (name.equals(scope.username())) throw new IllegalArgumentException();
         lockAdministration();
         View before=select(name).get(name);

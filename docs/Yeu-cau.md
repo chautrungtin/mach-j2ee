@@ -1,6 +1,6 @@
 # Yêu cầu nâng cấp và điều kiện nghiệm thu
 
-Phiên bản 1.1.0-rc2. Mô hình vận hành gồm một đơn vị, nhiều dự án phát triển phần mềm và nhóm nhân sự dùng chung. PM có quyền quản trị. Tài khoản thành viên và người xem chỉ làm việc trong các dự án được phân công.
+Phiên bản 1.1.0-rc3. Mô hình vận hành gồm một đơn vị, nhiều dự án phát triển phần mềm và nhóm nhân sự dùng chung. PM có quyền quản trị. Tài khoản thành viên và người xem chỉ làm việc trong các dự án được phân công.
 
 ## Nghiên cứu hệ thống đang dùng trên thị trường
 

@@ -2,6 +2,7 @@
 import os, re, subprocess, sys, time, hashlib
 from pathlib import Path
 
+if not __debug__: raise SystemExit('Do not disable verification with -O')
 name=sys.argv[1]
 if not re.fullmatch(r'machqa[a-z0-9]+',name) or os.getenv('DOCKER_HOST') or os.getenv('DOCKER_CONTEXT'):
     raise SystemExit('Require isolated machqa project and local Docker socket')
@@ -17,6 +18,7 @@ started=time.monotonic()
 target='restore_'+os.urandom(6).hex()
 dump=invoke('pg_dump','-Fc','kehoach')
 invoke('createdb','-T','template0',target)
+query(target,f"REVOKE ALL ON DATABASE {target} FROM PUBLIC; GRANT CONNECT ON DATABASE {target} TO kehoach_app")
 invoke('pg_restore','--no-owner','-e','-1','-d',target,data=dump)
 print('restored',target,'elapsed_seconds',round(time.monotonic()-started,2))
 def fingerprint(database):
@@ -35,3 +37,13 @@ print('verified tables',len(a.splitlines()),'rows',sum(int(s.split('|')[1]) for 
 print('totals',query(target,"SELECT coalesce(sum(amount),0) FROM costs WHERE status='APPROVED'"))
 print('backup SHA256',hashlib.sha256(dump).hexdigest())
 print('application rights',query(target,"SELECT has_table_privilege('kehoach_app','events','INSERT'),has_table_privilege('kehoach_app','events','DELETE')"))
+
+acl = '''SELECT has_database_privilege('kehoach_app',current_database(),'CONNECT'),
+                has_database_privilege('kehoach_app',current_database(),'CREATE'),
+                has_database_privilege('kehoach_app',current_database(),'TEMP'),
+                EXISTS(SELECT FROM pg_database d, aclexplode(coalesce(d.datacl,acldefault('d',d.datdba))) a
+                       WHERE datname=current_database() AND a.grantee=0),
+                has_table_privilege('kehoach_app','events','INSERT'),
+                has_table_privilege('kehoach_app','events','DELETE')'''
+assert query('kehoach',acl)==query(target,acl)=='t|f|f|f|t|f'
+print('database and audit permissions verified')

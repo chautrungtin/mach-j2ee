@@ -43,9 +43,13 @@ class AccountDirectory implements UserDetailsService, ApplicationRunner {
     }
 
     boolean active(AccountPrincipal principal) {
+        // Also reject sessions whose role or linked employee changed outside the account UI.
+        String role=principal.getAuthorities().iterator().next().getAuthority().substring("ROLE_".length());
         return Boolean.TRUE.equals(db.queryForObject(
-            "SELECT EXISTS (SELECT 1 FROM accounts WHERE username=? AND enabled AND version=?)",
-            Boolean.class,principal.getUsername(),principal.version));
+            """
+            SELECT EXISTS (SELECT 1 FROM accounts WHERE username=? AND enabled AND version=?
+                          AND user_role=? AND person_id IS NOT DISTINCT FROM ?)
+            """, Boolean.class,principal.getUsername(),principal.version,role,principal.personId));
     }
 
     @Override

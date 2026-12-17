@@ -69,3 +69,17 @@ P0 cần xác nhận trước khi nhận dữ liệu khách hàng. P1 cần hoà
 - Hai quản trị viên cùng sửa ngân sách ở một phiên bản. Một lần ghi nhận HTTP 200, một lần nhận 409. Phiên của người bị vô hiệu hóa nhận 401. Đã kiểm tra chặn tự duyệt và duyệt hợp lệ bởi người thứ hai trên phiếu giờ và 20 khoản chi.
 - Năm phép thử chứng thư không hợp lệ bị từ chối, chứng thư đúng và chứng thư cấp lại được chấp nhận. Phục hồi sang cơ sở dữ liệu mới cùng máy chủ PostgreSQL, đối chiếu đủ 96 dòng trong 21 bảng và tổng 19.999.999.999.999.980 đồng. Việc này chưa kiểm chứng hỏng máy vật lý, chuyển vùng hay thu hồi khóa ngoài thực địa.
 - Kiểm tra giao diện bằng Playwright và Chrome đã cài. Đặt KH_UI_PORT=8186 rồi chạy node checks/browser.cjs. Chỉ đặt KH_TEST_DB=ephemeral khi dùng cơ sở dữ liệu mẫu tách biệt vì chế độ này tạo bản gốc và khóa kỳ thử.
+
+## Cập nhật nghiệm thu RC3 ngày 18/12/2026
+
+Các số liệu RC2 ở trên là mốc đối chiếu. RC3 đạt 1.783 kiểm thử Maven trên máy và trong Docker, gồm 17 ca OrganizationAccessTest mới. Kiểm tra lại 11 màn hình ở ba kích thước, từng vai trò, khóa kỳ, đường găng và liên kết. Kiểm tra lại bản phục hồi 96 dòng với cả quyền cơ sở dữ liệu và bảng sự kiện.
+
+| Hạng mục | Bằng chứng | Điều kiện còn thiếu để đưa vào vận hành |
+|---|---|---|
+| An toàn ứng dụng | [Kiểm kê hai gói và kiểm tra phiên](An-toan.md) | Đơn vị độc lập đánh giá đúng bản triển khai, đối chiếu lỗ hổng và giấy phép, thử thu hồi chứng thư và xác nhận khắc phục |
+| Tải hỗn hợp | [1.440 yêu cầu, không có lỗi ngoài dự kiến](Tai-hon-hop.md) | Đo PostgreSQL với dữ liệu, mạng, thời lượng và mức tải được bên sử dụng xác nhận |
+| Chuyển dự phòng | [Đối chiếu trước lần ghi mới](Phuc-hoi.md) | Máy chủ khác, chuyển kết nối ứng dụng và đo thời gian phục hồi đến khi người dùng ghi được |
+| Sao lưu mã hóa | [21 bảng và 9 bộ đếm](Phuc-hoi.md) | Lưu bản sao ngoài máy nguồn, quản lý khóa riêng và diễn tập mất máy |
+| Phân quyền | [Ma trận và kịch bản](Phan-quyen.md) | Người phụ trách nghiệp vụ, tài chính và vận hành ký xác nhận phạm vi thực tế |
+
+Quyết định hiện tại cho phép trình diễn và thử nghiệm với dữ liệu giả. Chưa phê duyệt tiếp nhận dữ liệu thật. Người nghiệm thu phải ghi phiên bản, môi trường, tiêu chí, bằng chứng, sai lệch, người xử lý và kết quả thử lại cho từng dòng trước khi ra quyết định.

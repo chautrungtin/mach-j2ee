@@ -116,6 +116,7 @@ class PlanningService {
         if(monday.getDayOfWeek()!=DayOfWeek.MONDAY || monday.getYear()<1900 || monday.getYear()>9998)
             throw new IllegalArgumentException();
         boolean admin=access.admin();
+        if(projectId!=null && projectId!=0 && !access.canSee(projectId)) deny();
         Map<Long,Allocation> staff=new LinkedHashMap<>();
         for(var person:queries.staff()) {
             var a=new Allocation();

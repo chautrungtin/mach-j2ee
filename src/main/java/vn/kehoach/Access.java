@@ -58,9 +58,10 @@ class Access {
         return http.addFilterBefore(guard,UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
             .requestMatchers("/", "/index.html","/*.js","/*.css","/*.svg","/api/session","/error").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/data","/api/tasks-page","/api/workload","/api/plans/*","/api/pm","/api/report/*","/api/charter/*").authenticated()
+            .requestMatchers(HttpMethod.GET, "/api/data","/api/tasks-page","/api/workload","/api/plans/*","/api/pm","/api/report/*","/api/charter/*")
+                .hasAnyRole("ADMIN","MEMBER","VIEWER")
             .requestMatchers(HttpMethod.POST, "/api/pm").hasAnyRole("ADMIN","MEMBER")
-            .requestMatchers(HttpMethod.PUT, "/api/password").authenticated()
+            .requestMatchers(HttpMethod.PUT, "/api/password").hasAnyRole("ADMIN","MEMBER","VIEWER")
             .requestMatchers(HttpMethod.PUT, "/api/tasks/*").hasAnyRole("ADMIN","MEMBER")
             .requestMatchers("/api/**").hasRole("ADMIN").anyRequest().denyAll())
             .headers(h -> h.contentSecurityPolicy(c -> c.policyDirectives(
