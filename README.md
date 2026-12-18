@@ -4,7 +4,20 @@
 
 **Đồ án J2EE · Bản 1.2.0-rc1 · 18/12/2026**
 
-[Xem báo cáo 29 trang](Bao-cao-Quan-ly-Du-An.pdf) · [Tải PDF](https://github.com/chautrungtin/mach-j2ee/raw/refs/heads/main/Bao-cao-Quan-ly-Du-An.pdf) · [Tải toàn bộ mã nguồn và báo cáo (.zip)](https://github.com/chautrungtin/mach-j2ee/archive/refs/heads/main.zip)
+[Xem báo cáo 30 trang](Bao-cao-Quan-ly-Du-An.pdf) · [Tải PDF](https://github.com/chautrungtin/mach-j2ee/raw/refs/heads/main/Bao-cao-Quan-ly-Du-An.pdf) · [Tải toàn bộ mã nguồn và báo cáo (.zip)](https://github.com/chautrungtin/mach-j2ee/archive/refs/heads/main.zip)
+
+## [Mở bản demo trên Render](https://quan-ly-du-an-j2ee.onrender.com/)
+
+Không cần cài đặt hoặc nhập mật khẩu. Nếu máy chủ đang nghỉ, lần mở đầu tiên có thể mất hơn một phút.
+
+1. Chọn **Quản trị** để xem đủ 12 phân hệ. Trong **Tổng quan**, tìm dự án **Cổng dịch vụ khách hàng**.
+2. Mở **Công việc**, lọc theo dự án rồi xem các việc phụ thuộc nhau trong **Kế hoạch**. Vào **Nhân sự** để đối chiếu khối lượng công việc theo tuần.
+3. Mở **Rủi ro**, **Chi phí** và **Báo cáo tuần** cho cùng dự án để so sánh số liệu.
+4. Đăng xuất rồi chọn **Thành viên** hoặc **Chỉ xem** để so sánh phạm vi dự án và quyền xem chi phí.
+
+**Bản trực tuyến chỉ cho phép đọc**, kể cả với vai trò Quản trị. Dữ liệu mẫu nằm trong bộ nhớ H2 và được tạo lại khi máy chủ khởi động. Để thử thêm, sửa, duyệt chi hoặc đổi mật khẩu, hãy chạy bản cục bộ bên dưới. Hướng dẫn kèm mã QR nằm ở trang 29 của báo cáo.
+
+Render chạy [mã nguồn f61efa9](https://github.com/chautrungtin/mach-j2ee/tree/f61efa984d04008e4960735fdcea94381acd7d4c) với [Dockerfile.showcase](Dockerfile.showcase) và hai hồ sơ Spring `demo,showcase`. Cả 1.833 ca kiểm thử đều đạt khi triển khai, bao gồm kiểm tra chặn ghi trên bản trực tuyến.
 
 ![Tổng quan dự án](docs/tong-quan.png)
 
