@@ -22,11 +22,18 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class Access {
     @Bean BCryptPasswordEncoder encoder() { return new BCryptPasswordEncoder(12); }
 
-    @Bean SecurityFilterChain security(HttpSecurity http,AccountDirectory accounts,AuthLimits limits) throws Exception {
+    @Bean SecurityFilterChain security(HttpSecurity http,AccountDirectory accounts,AuthLimits limits, Environment env) throws Exception {
+        boolean showcase = env.matchesProfiles("showcase");
         var guard=new OncePerRequestFilter() {
             @Override
             protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
                     throws ServletException,IOException {
+                if (showcase && !"GET".equals(req.getMethod()) && !"HEAD".equals(req.getMethod())
+                        && !("POST".equals(req.getMethod()) && Set.of("/login","/logout")
+                            .contains(req.getRequestURI().substring(req.getContextPath().length())))) {
+                    res.setStatus(403);
+                    return;
+                }
                 var auth=SecurityContextHolder.getContext().getAuthentication();
                 if (auth!=null && auth.getPrincipal() instanceof AccountPrincipal p && !accounts.active(p)) {
                     SecurityContextHolder.clearContext();
@@ -88,6 +95,7 @@ class SessionController {
         Map<String,Object> result=new HashMap<>(Map.of("csrf",token.getToken(),"demo",env.matchesProfiles("demo"),
             "user",user == null ? "" : user.getName(),
             "role",user == null ? "" : user.getAuthorities().iterator().next().getAuthority().substring(5)));
+        if (env.matchesProfiles("showcase")) result.put("showcase",true);
         result.put("personId",user==null ? null : scope.personId());
         return result;
     }

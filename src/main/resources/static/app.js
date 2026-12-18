@@ -76,6 +76,8 @@ function toast(msg) {
   timer = setTimeout(() => box.classList.remove("show"), 3800);
 }
 async function api(url, method = "GET", body) {
+  if (method !== "GET" && session?.showcase && !["/login", "/logout"].includes(url))
+    throw Error("Bản xem thử chỉ cho phép đọc. Bạn có thể chạy bản cục bộ để lưu thay đổi.");
   const headers = {};
   if (method != "GET") headers["X-CSRF-TOKEN"] = session.csrf;
   if (body && !(body instanceof URLSearchParams)) {
@@ -124,7 +126,7 @@ popup.addEventListener("close", () => {
   if (!popup.open) popup.replaceChildren();
 });
 function login() {
-  app.innerHTML = `<div class="login"><section>${logo}<h1>Cùng đội ngũ<br>giữ nhịp dự án.</h1><p>Theo dõi công việc, nguồn lực và chi phí.</p><div class="art">${[4, 1, 7, 3, 6].map((x, i) => `<i style="margin-left:${x * 6}%;width:${25 + x * 3}%;opacity:${1 - i * 0.1}"></i>`).join("")}</div></section><form><h1>Đăng nhập</h1><label>Tài khoản<input required name="username" autocomplete="username" autofocus></label><label>Mật khẩu<input required type="password" name="password" autocomplete="current-password"></label><p role="alert"></p><button class="primary">Đăng nhập ${icon("arrow-right")}</button>${session.demo ? `<div class="sample">Dữ liệu thực hành · Chọn vai trò để đăng nhập${["Quản trị", "Thành viên", "Chỉ xem"].map((x, i) => `<button type="button" data-role="${["admin", "member", "viewer"][i]}">${x}</button>`).join("")}</div>` : ""}</form></div>`;
+  app.innerHTML = `<div class="login"><section>${logo}<h1>Cùng đội ngũ<br>giữ nhịp dự án.</h1><p>Theo dõi công việc, nguồn lực và chi phí.</p><div class="art">${[4, 1, 7, 3, 6].map((x, i) => `<i style="margin-left:${x * 6}%;width:${25 + x * 3}%;opacity:${1 - i * 0.1}"></i>`).join("")}</div></section><form><h1>Đăng nhập</h1><label>Tài khoản<input required name="username" autocomplete="username" autofocus></label><label>Mật khẩu<input required type="password" name="password" autocomplete="current-password"></label><p role="alert"></p><button class="primary">Đăng nhập ${icon("arrow-right")}</button>${session.demo ? `<div class="sample">${session.showcase ? "Demo chỉ đọc · Chọn Quản trị để xem đầy đủ" : "Dữ liệu thực hành · Chọn vai trò để đăng nhập"}${["Quản trị", "Thành viên", "Chỉ xem"].map((x, i) => `<button type="button" data-role="${["admin", "member", "viewer"][i]}">${x}</button>`).join("")}</div>` : ""}</form></div>`;
   const f = $("form");
   f.onclick = (e) => {
     if (e.target.dataset.role) {
@@ -159,7 +161,7 @@ async function boot() {
   if (!session.user) return login();
   admin = session.role === "ADMIN";
   await loadData();
-  app.innerHTML = `<aside>${logo}<small>KHÔNG GIAN LÀM VIỆC</small><nav>${Object.entries(
+  app.innerHTML = `<aside>${logo}<small>${session.showcase ? "BẢN DEMO · CHỈ ĐỌC" : "KHÔNG GIAN LÀM VIỆC"}</small><nav>${Object.entries(
     pages,
   )
     .filter(([k]) => visible(k))
