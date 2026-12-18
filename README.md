@@ -12,7 +12,7 @@ Cài JDK 21. Lần đầu cần mạng để Maven Wrapper tải thư viện t�
 git clone https://github.com/chautrungtin/mach-j2ee.git
 cd mach-j2ee
 ./mvnw clean verify
-java -jar target/kehoach-1.1.0-rc3.jar
+java -jar target/kehoach-1.2.0-rc1.jar
 ```
 
 Windows dùng `mvnw.cmd clean verify`. Mở [ứng dụng trên máy](http://127.0.0.1:8186). Trong IntelliJ IDEA, mở thư mục chứa pom.xml, chọn JDK 21 rồi chạy KeHoachApplication. Thư mục làm việc quyết định vị trí lưu data/kehoach.mv.db. Dừng bằng Ctrl+C trước khi sao chép tệp H2. Khi nâng cấp hãy sao lưu trước. Dữ liệu thực hành gồm 6 dự án, 48 việc, 8 nhân sự và 13 loại hồ sơ dự án.
@@ -45,8 +45,18 @@ Các nút đăng nhập nhanh dùng mật khẩu mẫu `DuAn@2026` khi khởi t�
 - [Java](src/main/java/vn/kehoach) · [Giao diện](src/main/resources/static) · [Kiểm thử JUnit](src/test/java/vn/kehoach) · [Kiểm tra thực địa](checks)
 - Hệ thống dùng Java 21, Spring Boot 3.5.16, Spring MVC, Spring Security, Spring JDBC. Logo SVG nằm tại [logo.svg](src/main/resources/static/logo.svg). Biểu tượng giao diện từ [Lucide](src/main/resources/static/lucide-license.txt).
 
-Bản 1.1.0-rc3 phục vụ một đơn vị. Tách cơ sở dữ liệu theo môi trường. Không dùng chung một phiên bản cho nhiều khách hàng độc lập. Các phép đo cục bộ không bảo đảm mức dịch vụ trên hạ tầng khác.
+Bản 1.2.0-rc1 phục vụ một đơn vị. Tách cơ sở dữ liệu theo môi trường. Không dùng chung một phiên bản cho nhiều khách hàng độc lập. Các phép đo cục bộ không bảo đảm mức dịch vụ trên hạ tầng khác.
 
 ## Hồ sơ thử nghiệm RC3
 
 Xem [kết quả và điều kiện nghiệm thu](docs/Kiem-dinh.md#cập-nhật-nghiệm-thu-rc3-ngày-18122026), [phân quyền](docs/Phan-quyen.md), [kiểm tra gói](docs/An-toan.md), [tải hỗn hợp](docs/Tai-hon-hop.md) và [chuyển dự phòng](docs/Phuc-hoi.md). Gói chạy trên lớp dùng H2. Gói PostgreSQL phải được tạo bằng Maven với `-Ppostgres` và chạy với hồ sơ Spring `prod` theo [quy trình triển khai](docs/Trien-khai.md).
+
+## Phiên bản 1.2.0-rc1
+
+Mở **Quản trị AI** bằng tài khoản quản trị và chọn dự án. Người lập không được tự xét duyệt, kể cả ở bản thực hành. Tạo thêm tài khoản quản trị thử và mở cửa sổ riêng cho người kiểm tra. Mọi dữ liệu trong bản thực hành phải là dữ liệu giả.
+
+- [Quy trình kiểm soát và trách nhiệm](docs/Quan-tri-AI.md)
+- [Kết quả kiểm tra, tái lập và triển khai TLS lai](docs/Kiem-tra-1.2.md)
+- [Ký duyệt bản kê khai bằng hai khóa độc lập](docs/Ky-duyet.md)
+
+Gói H2 mặc định chạy HTTP trên máy cá nhân. Chỉ cấu hình triển khai riêng prod,hybrid mới buộc trao đổi khóa lai trên cả hai kết nối.

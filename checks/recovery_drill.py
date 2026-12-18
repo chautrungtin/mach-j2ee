@@ -80,14 +80,14 @@ def wait_for(node, statement, expected):
 def fixture():
     source = ROOT/'src/main/resources'
     deploy = ROOT/'deploy'
-    setup = [source/(file+'.sql') for file in ('schema', 'upgrade', 'accounts', 'pm', 'plans', 'charter')]
-    setup += [deploy/(file+'-grants.sql') for file in ('upgrade', 'accounts', 'pm', 'plans', 'charter')]
+    setup = [source/(file+'.sql') for file in ('schema', 'upgrade', 'accounts', 'pm', 'plans', 'charter', 'governance')]
+    setup += [deploy/(file+'-grants.sql') for file in ('upgrade', 'accounts', 'pm', 'plans', 'charter', 'governance')]
     # Use deployed grants, replacing only the password-file directive with a disabled password.
     permissions = (deploy/'permissions.sql').read_text()
     permissions = '\n'.join(line for line in permissions.splitlines() if not line.startswith(r'\set db_pass'))
     permissions = permissions.replace("PASSWORD :'db_pass'", 'PASSWORD NULL')
     scripts = [p.read_text() for p in setup]
-    scripts.insert(6, permissions)
+    scripts.insert(7, permissions)
     sql('primary', '\n'.join(scripts)+"""
       INSERT INTO projects(name,code,start_date,end_date,budget,status,description)
         VALUES ('Dự án kiểm tra','DR01','2026-01-01','2026-12-31',500000000,'ACTIVE','Nội bộ');
@@ -113,6 +113,11 @@ def fixture():
       INSERT INTO baselines(project_id,label,actor,end_date,budget) VALUES (1,'Bản đầu','qa','2026-12-31',500000000);
       INSERT INTO baseline_tasks VALUES (1,1,'Việc 1','2026-01-01','2026-12-31',8);
       INSERT INTO charters VALUES (1,1,'Mục tiêu','Trong dự án','Bên ngoài','Hoàn thành','Ban điều hành');
+      INSERT INTO governance_submissions(project_id,version,title,purpose,tool_name,risk_level,data_class,
+        owner_name,criteria,evidence,reference_text,created_by,status)
+        VALUES(1,1,'Hồ sơ thử','Tổng hợp','Thử','LOW','PUBLIC','QA','Chính xác','Kết quả','Mẫu','qa','APPROVED');
+      INSERT INTO governance_reviews(submission_id,revision,actor,decision,review_note,evidence,criteria_met,data_checked,human_checked)
+        VALUES(1,1,'reviewer','APPROVED','Đã đối chiếu','Biên bản',true,true,true);
       INSERT INTO work_packages VALUES (1,1,'Gói đầu');
       INSERT INTO package_tasks VALUES (1,1,1);
       INSERT INTO package_roles VALUES (1,1,1,'A');
@@ -128,7 +133,7 @@ def verify(node):
     """)
     manifest = sql(node, statements)
     counts = [int(row.split('|')[1]) for row in manifest.splitlines()]
-    require(len(counts) >= 21 and min(counts) > 0, 'Missing fixture or empty table')
+    require(len(counts) >= 23 and min(counts) > 0, 'Missing fixture or empty table')
     checks = sql(node, """
         SELECT count(*) FROM tasks;
         SELECT sum(amount) FROM costs WHERE status='APPROVED';

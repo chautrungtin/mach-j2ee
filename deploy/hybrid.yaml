@@ -1,0 +1,39 @@
+# Use an isolated project: never open a PG17 volume with PG18.
+name: kehoach-hybrid
+services:
+  db:
+    image: postgres:18-trixie
+    environment:
+      PGDATA: /var/lib/postgresql/data/18/docker
+    volumes:
+      - pg18_data:/var/lib/postgresql/data
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_min_protocol_version=TLSv1.3
+      - -c
+      - ssl_groups=X25519MLKEM768
+      - -c
+      - ssl_cert_file=/run/db/server.crt
+      - -c
+      - ssl_key_file=/run/db/server.key
+      - -c
+      - ssl_ca_file=/run/db/ca.crt
+      - -c
+      - hba_file=/etc/pg_hba.conf
+  app:
+    build:
+      context: ..
+      args:
+        RUN_JRE: eclipse-temurin:25-jre
+    entrypoint:
+      - java
+      - -Djdk.tls.namedGroups=X25519MLKEM768
+      - -Djdk.tls.client.protocols=TLSv1.3
+      - -jar
+      - app.jar
+      - --spring.profiles.active=prod,hybrid
+volumes:
+  pg18_data: {}

@@ -113,8 +113,12 @@ def inspect(jar, production):
         prod = properties(archive.read(CLASSES+'application-prod.properties'))
         config = {name for name in archive.namelist()
                   if re.search(r'(^|/)application[^/]*\.(properties|yaml|yml)$',name,re.I)}
-        check(config == {CLASSES+'application.properties', CLASSES+'application-prod.properties'},
+        check(config == {CLASSES+'application.properties', CLASSES+'application-prod.properties', CLASSES+'application-hybrid.properties'},
               'Unexpected Spring configuration resource')
+        hybrid = properties(archive.read(CLASSES+'application-hybrid.properties'))
+        check(hybrid == {'server.ssl.enabled-protocols':'TLSv1.3',
+                         'server.ssl.ciphers':'TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256'},
+              'Unexpected hybrid TLS parameters')
         check(not (set(prod) - set(PROD) - {'server.address','spring.datasource.hikari.maximum-pool-size'}),
               'Unexpected production property')
         for key, value in {**COMMON, **PROD}.items():
@@ -137,7 +141,7 @@ def inspect(jar, production):
         sha256=sha(raw), version=manifest.get('Implementation-Version'), buildJdk=manifest.get('Build-Jdk-Spec'),
         applicationClassMajors=sorted(majors), localJava=version[1] if version else None,
         requestedMode='postgres' if production else 'demo', postgresDriver='postgresql' in names,
-        demoCredentialsBundled=demo_credentials, entriesInspected=entries, configChecks=len(PROD)+len(COMMON)+len(DEMO),
+        demoCredentialsBundled=demo_credentials, entriesInspected=entries, configChecks=2+len(PROD)+len(COMMON)+len(DEMO),
         libraryCount=len(libraries), libraries=sorted(libraries,key=lambda item:item['artifact']))
 
 

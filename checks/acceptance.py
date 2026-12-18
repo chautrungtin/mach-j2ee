@@ -2,7 +2,7 @@
 import urllib.request as u, urllib.parse, urllib.error, ssl, json, os, http.cookiejar, secrets, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-if os.getenv('KH_TEST_DB')!='ephemeral': raise SystemExit('Use a dedicated acceptance database')
+if not __debug__ or os.getenv('KH_TEST_DB')!='ephemeral': raise SystemExit('Use a dedicated acceptance database')
 keys=Path(os.environ['KH_KEYS'])/'private'
 ctx=ssl.create_default_context(cafile=str(keys/'portal.crt'))
 ctx.load_cert_chain(str(keys/'device.crt'),str(keys/'device.key'))
@@ -32,6 +32,21 @@ b=session(bname,password)
 p=a('/api/projects','POST',dict(name='Đối chiếu hệ thống',code='QC'+suffix.upper(),start='2026-01-01',end='2027-12-31',
     budget=350000000,status='ACTIVE',description='Thử nghiệm'),201)
 pid=p['id']
+submission=dict(projectId=pid,title='Đối chiếu báo cáo',purpose='So khớp số liệu',tool='Công cụ thử nội bộ',
+    risk='HIGH',dataClass='INTERNAL',owner='Nhóm thử',criteria='Không lệch tổng',evidence='Biên bản thử',reference='Tổng kiểm soát')
+a('/api/governance','POST',dict(submission,dataClass='RESTRICTED'),400)
+item=a('/api/governance','POST',submission,201)
+review='/api/governance/'+str(item['id'])+'/review'
+form=dict(version=0,decision='APPROVED',note='Đối chiếu xong',evidence='Kiểm tra độc lập',criteriaMet=True,dataChecked=True,humanChecked=True)
+a(review,'POST',form,403)
+b(review,'POST',dict(form,dataChecked=False),400)
+assert b(review,'POST',form)['status']=='APPROVED'
+b(review,'POST',form,409)
+a(review,'POST',dict(form,version=1,decision='SUSPENDED',note='Thay đổi phạm vi'))
+record=b('/api/governance?projectId='+str(pid))[0]
+assert record['version']==2 and record['status']=='SUSPENDED'
+assert [x['actor'] for x in record['history']]==[bname,'admin']
+print('governance review, data limits, independent approval, stale version, suspension passed')
 barrier=threading.Barrier(2)
 def worker(client):
     barrier.wait(5)

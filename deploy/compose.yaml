@@ -54,6 +54,8 @@ services:
       - ./plans-grants.sql:/docker-entrypoint-initdb.d/10-plans-grants.sql:ro
       - ../src/main/resources/charter.sql:/docker-entrypoint-initdb.d/11-charter.sql:ro
       - ./charter-grants.sql:/docker-entrypoint-initdb.d/12-charter-grants.sql:ro
+      - ../src/main/resources/governance.sql:/docker-entrypoint-initdb.d/13-governance.sql:ro
+      - ./governance-grants.sql:/docker-entrypoint-initdb.d/14-governance-grants.sql:ro
     networks: [backend]
     healthcheck:
       test: ["CMD-SHELL", "gosu postgres psql -d kehoach -Atc \"SELECT 1 FROM pg_roles WHERE rolname='kehoach_app'\" | grep -qx 1 && grep -qx postgres /proc/1/comm"]

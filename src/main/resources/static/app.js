@@ -1,3 +1,4 @@
+import { governance } from "./governance.js";
 import { report } from "./report.js";
 import { plans } from "./plans.js";
 import { pm, pmLabel } from "./pm.js";
@@ -42,6 +43,7 @@ const pages = {
   people: ["Nhân sự", "users", "thành viên"],
   risks: ["Rủi ro", "triangle-alert", "rủi ro"],
   costs: ["Chi phí", "wallet", "khoản chi"],
+  governance: ["Quản trị AI", "sliders-horizontal"],
   events: ["Nhật ký", "history"],
   accounts: ["Tài khoản", "shield-check", "tài khoản"],
 };
@@ -96,7 +98,7 @@ async function api(url, method = "GET", body) {
   const text = await res.text();
   return text ? JSON.parse(text) : null;
 }
-const visible = (k) => admin || !["costs", "events", "accounts"].includes(k);
+const visible = (k) => admin || !["costs", "events", "accounts", "governance"].includes(k);
 const visibleFields = (k) =>
   fields[k]
     .split(" ")
@@ -133,11 +135,22 @@ function login() {
   };
   f.onsubmit = async (e) => {
     e.preventDefault();
+    if (f.hasAttribute("aria-busy")) return;
+    const submit = f.querySelector(".primary");
+    const idleLabel = submit.innerHTML;
+    f.setAttribute("aria-busy", "true");
+    f.querySelectorAll("button").forEach((button) => button.disabled = true);
+    f.querySelector("p").textContent = "";
+    submit.textContent = "Đang đăng nhập…";
     try {
       await api("/login", "POST", new URLSearchParams(new FormData(f)));
       await boot();
     } catch (err) {
       f.querySelector("p").textContent = err.message;
+    } finally {
+      f.removeAttribute("aria-busy");
+      f.querySelectorAll("button").forEach((button) => button.disabled = false);
+      submit.innerHTML = idleLabel;
     }
   };
 }
@@ -173,13 +186,13 @@ function toggleDrawer(open = false) {
   if (open) drawer.querySelector("a.active")?.focus();
   else if (wasOpen && narrow.matches) trigger.focus();
 }
-narrow.addEventListener("change", () => toggleDrawer());
+narrow.addEventListener("change", () => toggleDrawer(app.classList.contains("opened")));
 function route() {
   if (!session?.user || !$("main")) return;
   const [k, id] = location.hash.slice(1).split("/");
   page = Object.hasOwn(pages, k) && visible(k) ? k : "home";
   projectId = data.projects.some((x) => x.id === +id) ? +id : 0;
-  if (["plans", "pm", "report"].includes(page) && !projectId)
+  if (["plans", "pm", "report", "governance"].includes(page) && !projectId)
     projectId = data.projects[0]?.id || 0;
   toggleDrawer();
   popup.close();
@@ -210,7 +223,7 @@ async function render() {
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("active", a.dataset.nav === page));
-  const requiresProject = ["plans", "pm", "report"].includes(page);
+  const requiresProject = ["plans", "pm", "report", "governance"].includes(page);
   const [label, , item] = pages[page],
     filter =
       ["tasks", "people", "risks", "costs"].includes(page) || requiresProject;
@@ -221,6 +234,7 @@ async function render() {
       "plans",
       "pm",
       "report",
+      "governance",
       "tasks",
       "risks",
       "costs",
@@ -252,8 +266,12 @@ async function render() {
     states,
     toast,
   };
+  let governanceRows;
   try {
-    if (page === "accounts" || page === "people" || page === "tasks") {
+    if (page === "governance" && projectId) {
+      $("main").setAttribute("aria-busy", "true");
+      governanceRows = await api("/api/governance?paged=true&projectId=" + projectId);
+    } else if (page === "accounts" || page === "people" || page === "tasks") {
       $("main").setAttribute("aria-busy", "true");
       if (page === "accounts") data.accounts = await api("/api/accounts");
       else await loadOperations(page, context);
@@ -272,6 +290,8 @@ async function render() {
   const body =
     requiresProject && !projectId
       ? '<section class="panel">Chưa có dự án trong phạm vi truy cập. <a href="#projects">Mở danh mục dự án</a></section>'
+      : page === "governance"
+        ? '<section id="gov" aria-label="Sổ quản trị AI"></section>'
       : page === "report"
         ? report(projectId, { ...context, today })
         : page === "plans"
@@ -300,6 +320,8 @@ async function render() {
                     : operations(page, context);
   $("main").innerHTML =
     `<div class="heading"><h1>${page === "home" ? "Tổng quan dự án" : label}</h1>${filter ? `<select id="scope" aria-label="Lọc dự án">${requiresProject ? "" : '<option value="">Tất cả dự án</option>'}${options(data.projects, projectId)}</select>` : ""}<div class="grow"></div>${!fields[page] ? "" : btn("export", "download", "Xuất CSV")}${admin && page !== "events" && !requiresProject ? `<button class="primary" data-add="${item ? page : "projects"}">${icon("plus")} ${item ? "Thêm " + item : "Tạo dự án"}</button>` : ""}</div>${body}`;
+  if (page === "governance" && projectId)
+    governance($("#gov"), projectId, governanceRows, common());
   if (page === "tasks" && session.personId) {
     const picker = $('select[data-op-select="person"]');
     if (
@@ -929,9 +951,19 @@ document.addEventListener("click", async (e) => {
       case "export":
         await exportCsv();
         break;
-      case "refresh":
-        await refresh();
+      case "refresh": {
+        const trigger = $('header [data-act="refresh"]');
+        if (trigger.hasAttribute("aria-busy")) return;
+        trigger.setAttribute("aria-disabled", "true");
+        trigger.setAttribute("aria-busy", "true");
+        try {
+          await refresh();
+        } finally {
+          trigger.removeAttribute("aria-busy");
+          trigger.removeAttribute("aria-disabled");
+        }
         break;
+      }
       case "bell":
         search(true);
         break;

@@ -144,3 +144,135 @@ header {
     animation: appear 0.24s ease-out;
   }
 }
+
+/* Keep keyboard focus and pending states visible without animation. */
+nav a:focus-visible,
+aside button:focus-visible {
+  outline-color: #ffda83;
+}
+.login form[aria-busy] button,
+header [aria-busy] {
+  cursor: progress;
+}
+header [aria-busy] {
+  color: var(--primary);
+  background: #fcf0d2;
+}
+#toast {
+  max-width: calc(100vw - 32px);
+  width: max-content;
+  overflow-wrap: anywhere;
+  border-inline-start: 4px solid var(--gold);
+  box-shadow: 0 8px 28px #09152e30;
+  transition-property: transform, opacity;
+}
+#toast.show {
+  bottom: max(28px, env(safe-area-inset-bottom));
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .login section .brand,
+  .login section h1,
+  .login section p,
+  .heading h1,
+  .metrics .panel,
+  .cards > article:nth-child(-n + 4),
+  main > .panel > .event:nth-child(-n + 5) {
+    animation: appear 280ms cubic-bezier(.2,.75,.3,1) backwards;
+  }
+  .art i {
+    animation: grow 580ms cubic-bezier(.18,.78,.25,1) backwards;
+  }
+  .login section h1,
+  :is(.art, .metrics, .cards, main > .panel) > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+  :is(.art, .metrics, .cards, main > .panel) > :nth-child(3) {
+    animation-delay: 90ms;
+  }
+  .login section p,
+  :is(.art, .metrics, .cards, main > .panel) > :nth-child(4) {
+    animation-delay: 135ms;
+  }
+  :is(.art, main > .panel) > :nth-child(5) {
+    animation-delay: 180ms;
+  }
+  nav a.active {
+    background-image: linear-gradient(105deg, transparent 37%, #fff6d880 50%, transparent 63%), var(--gold-leaf);
+    background-size: 300% 100%, 100% 100%;
+    background-position: left center;
+    animation: gold-sweep 540ms ease-out;
+  }
+  dialog[open] {
+    animation: dialog-in 200ms cubic-bezier(.17,.78,.26,1);
+  }
+  dialog[open]::backdrop,
+  .opened #shade {
+    animation: shade-in 170ms ease-out;
+  }
+  .cards article {
+    transition: transform 180ms, box-shadow 180ms;
+  }
+  .op-lane {
+    transition: background-color 160ms, box-shadow 160ms;
+  }
+  .login form[aria-busy] .primary::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid;
+    border-right-color: transparent;
+    border-radius: 50%;
+  }
+  .login form[aria-busy] .primary::before,
+  header [data-act="refresh"][aria-busy] svg {
+    animation: working 850ms linear infinite;
+  }
+}
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  nav a svg,
+  .metrics i,
+  .primary svg,
+  .line a svg {
+    transition: transform 180ms ease;
+  }
+  nav a:not(.active):hover svg,
+  .line a:hover svg,
+  .login .primary:hover svg {
+    transform: translateX(3px);
+  }
+  .metrics .panel:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #75591b17;
+  }
+  .metrics .panel:hover i,
+  .heading .primary:hover svg {
+    transform: scale(1.1) rotate(-6deg);
+  }
+}
+@keyframes gold-sweep {
+  from { background-position: right center, left center; }
+  to { background-position: left center, left center; }
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+}
+@keyframes shade-in {
+  from { opacity: 0; }
+}
+@keyframes working {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active,
+  .primary:hover,
+  .metrics .panel:hover,
+  .cards article:hover {
+    transform: none;
+  }
+}
+@media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
