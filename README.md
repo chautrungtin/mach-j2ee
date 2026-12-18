@@ -2,6 +2,10 @@
 
 Ứng dụng Spring Boot cho nhóm phát triển phần mềm. Mỗi dự án có điều lệ, gói công việc, ma trận trách nhiệm, lịch, hồ sơ điều hành, sổ chi và báo cáo tuần.
 
+**Đồ án J2EE · Bản 1.2.0-rc1 · 18/12/2026**
+
+[Xem báo cáo 29 trang](Bao-cao-Quan-ly-Du-An.pdf) · [Tải PDF](https://github.com/chautrungtin/mach-j2ee/raw/refs/heads/main/Bao-cao-Quan-ly-Du-An.pdf) · [Tải toàn bộ mã nguồn và báo cáo (.zip)](https://github.com/chautrungtin/mach-j2ee/archive/refs/heads/main.zip)
+
 ![Tổng quan dự án](docs/tong-quan.png)
 
 ## Chạy thử trên máy
@@ -15,7 +19,7 @@ cd mach-j2ee
 java -jar target/kehoach-1.2.0-rc1.jar
 ```
 
-Windows dùng `mvnw.cmd clean verify`. Mở [ứng dụng trên máy](http://127.0.0.1:8186). Trong IntelliJ IDEA, mở thư mục chứa pom.xml, chọn JDK 21 rồi chạy KeHoachApplication. Thư mục làm việc quyết định vị trí lưu data/kehoach.mv.db. Dừng bằng Ctrl+C trước khi sao chép tệp H2. Khi nâng cấp hãy sao lưu trước. Dữ liệu thực hành gồm 6 dự án, 48 việc, 8 nhân sự và 13 loại hồ sơ dự án.
+Windows dùng `mvnw.cmd clean verify`. Mở [ứng dụng trên máy](http://127.0.0.1:8186). Trong IntelliJ IDEA, mở thư mục chứa pom.xml, chọn JDK 21 rồi chạy **Quản lý Dự Án - Build, Test, Run** để Maven kiểm thử, đóng gói và khởi động ứng dụng. Thư mục làm việc quyết định vị trí lưu data/kehoach.mv.db. Dừng bằng Ctrl+C trước khi sao chép tệp H2. Khi nâng cấp hãy sao lưu trước. Dữ liệu thực hành gồm 6 dự án, 48 việc, 8 nhân sự và 13 loại hồ sơ dự án.
 
 | Vai trò thực hành | Quyền |
 |---|---|
@@ -41,7 +45,7 @@ Các nút đăng nhập nhanh dùng mật khẩu mẫu `DuAn@2026` khi khởi t�
 
 - [Yêu cầu và đối chiếu thị trường](docs/Yeu-cau.md) · [Kiểm định](docs/Kiem-dinh.md) · [Sổ kiểm thử](So-kiem-thu.xlsx)
 - [Nghiệp vụ chính](docs/ac-core.md) · [Hồ sơ dự án](docs/ac-pm.md) · [Điều lệ và trách nhiệm](docs/ac-charter.md) · [Lịch và đường găng](docs/ac-plans.md)
-- [Báo cáo kỹ thuật](docs/bao-cao.html) · [Triển khai và phục hồi](docs/Trien-khai.md)
+- [Thuyết minh kỹ thuật (HTML)](docs/bao-cao.html) · [Triển khai và phục hồi](docs/Trien-khai.md)
 - [Java](src/main/java/vn/kehoach) · [Giao diện](src/main/resources/static) · [Kiểm thử JUnit](src/test/java/vn/kehoach) · [Kiểm tra thực địa](checks)
 - Hệ thống dùng Java 21, Spring Boot 3.5.16, Spring MVC, Spring Security, Spring JDBC. Logo SVG nằm tại [logo.svg](src/main/resources/static/logo.svg). Biểu tượng giao diện từ [Lucide](src/main/resources/static/lucide-license.txt).
 
